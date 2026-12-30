@@ -658,25 +658,35 @@ function paint(){if(!ui||!ui.v.isConnected)return;ui.v.classList.toggle("playing
 function halt(){clearTimeout(timer);clearInterval(tick);seq++;const was=sounding;sounding=false;paint();if(was&&sp().rt)api("/me/player/pause",{method:"PUT"}).catch(()=>{})}
 function position(ms){const clip=(C.dur||60)*1000,max=Math.max(0,ms-clip-8000);
  if(C.start=="begin")return 0;if(C.start=="mid")return Math.min(max,Math.round(ms*.3));return Math.round(Math.random()*Math.min(max,ms*.65))}
-async function play(other){
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* algunas apps de Spotify ignoran position_ms: se comprueba y, si hace falta, se salta */
+async function jump(dev,uri,pos,my){
+ for(let i=0;i<5;i++){await wait(700);if(my!=seq)return true;
+  const st=await api("/me/player").catch(()=>null);if(my!=seq)return true;
+  const ready=st&&st.item&&st.is_playing&&(st.item.uri==uri||st.item.linked_from?.uri==uri);
+  if(ready&&st.progress_ms>=pos-1500)return true;
+  if(ready||i>1)await api("/me/player/seek?position_ms="+pos+"&device_id="+dev,{method:"PUT"}).catch(()=>{})}
+ return false}
+async function play(){
  halt();const my=++seq,song=S.song;ui.msg.textContent="Buscando la canción…";awake();
  try{const d=(await api("/me/player/devices")).devices;const dev=d.find(x=>x.id==sp().dev)||d.find(x=>x.is_active)||d[0];
   if(!dev)throw Error("Abre la app de Spotify, dale a reproducir un segundo y vuelve aquí.");
   const hit=await find(song);
-  if(other||S.pos==null||S.posFor!=C.start){S.pos=position(hit.duration_ms||180000);S.posFor=C.start;save()}
+  if(S.pos==null||S.posFor!=C.start){S.pos=position(hit.duration_ms||180000);S.posFor=C.start;save()}
   if(my!=seq)return;
   await api("/me/player/play?device_id="+dev.id,{method:"PUT",body:JSON.stringify({uris:[hit.uri],position_ms:S.pos})});
   if(my!=seq){api("/me/player/pause",{method:"PUT"}).catch(()=>{});return}
-  sounding=true;ui.msg.textContent="";ui.other.disabled=false;paint();
+  sounding=true;ui.msg.textContent="";paint();
+  if(S.pos>0){const ok=await jump(dev.id,hit.uri,S.pos,my);if(my!=seq)return;if(!ok)ui.msg.textContent="No he podido confirmar el salto: puede sonar desde el principio."}
   if(C.dur){const t0=Date.now(),ms=C.dur*1000;timer=setTimeout(halt,ms);tick=setInterval(()=>ui.v.style.setProperty("--p",Math.min(100,(Date.now()-t0)/ms*100)),200)}
  }catch(e){if(my==seq)ui.msg.textContent=e.message}
 }
 function player(){
- const ic=el("span",{className:"lbl",textContent:"▶"}),v=el("button",{type:"button",className:"vinyl",onclick:()=>sounding?halt():play(false)},el("span",{className:"disc"}),ic);
- const msg=p("","msg"),other=btn("🔀 Otro trozo",()=>{C.start="rand";saveC();play(true)},"link");
- ui={v,ic,msg,other};setTimeout(paint);
+ const ic=el("span",{className:"lbl",textContent:"▶"}),v=el("button",{type:"button",className:"vinyl",onclick:()=>sounding?halt():play()},el("span",{className:"disc"}),ic);
+ const msg=p("","msg");
+ ui={v,ic,msg};setTimeout(paint);
  const opts=el("details",{},el("summary",{textContent:"Duración y punto de inicio"}),sampleControls());
- return div("deck",v,msg,other,opts)
+ return div("deck",v,msg,opts)
 }
 function sampleControls(){return div("",p("Cuánto suena","soft"),seg([[15,"15 s"],[30,"30 s"],[60,"1 min"],[0,"Sin parar"]],C.dur,k=>{halt();C.dur=k}),p("Desde dónde","soft"),seg([["begin","Principio"],["rand","Al azar"],["mid","Estribillo aprox."]],C.start,k=>{halt();C.start=k}))}
 /* ---------- portada ---------- */
