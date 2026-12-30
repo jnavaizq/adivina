@@ -61,6 +61,23 @@ h1{font-size:56px}
 @media (min-width:1600px) and (min-height:850px){main{zoom:1.35}}
 .dock:has(>.cd:empty){padding:0;background:none}
 .ticket p{font-size:clamp(24px,7vw,30px);font-weight:900;line-height:1.2;margin:4px 0 0}
+.vinyl{width:min(50vw,200px)}
+.mini{padding:5px 12px;margin:3px 0;gap:10px;border-left-width:8px}.mini b{font-size:19px}.mini span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gap.mine{background:var(--c);border:3px solid var(--c);color:var(--ink);opacity:1}
+.mark{border:3px dashed var(--c);border-radius:14px;padding:6px 12px;margin:3px 0;font-weight:900;font-size:15px;text-align:center}
+.hit{border:4px solid var(--mint);background:var(--mint);color:var(--ink);border-radius:16px;margin:4px 0;padding:0 0 5px;text-align:center;font-weight:900;font-size:15px}.hit .card{margin:0 0 4px;border-radius:12px;text-align:left}
+.more{text-align:center;opacity:.7;font-size:14px;margin:2px 0}
+.stick{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;background:var(--night);border-radius:0 0 20px 20px;padding:8px 0}
+.stick .vinyl{width:96px;padding:6px;flex:none;margin:0}.stick .lbl{font-size:20px}.stick .vinyl.counting .lbl{font-size:44px;box-shadow:0 0 0 4px #ffffff33}
+.stick h2{font-size:21px;margin:0;text-align:left}.stick p{text-align:left;margin:2px 0;font-size:15px}.stick .msg{min-height:0}
+.result .ticket{padding:10px 14px}.result .ticket .year{font-size:60px}.result .ticket h2{margin:4px 0;font-size:23px}.result h1{font-size:clamp(28px,9vw,44px);margin:4px 0}
+.dock .big{margin:6px 0 8px}.game{background:#ffffff14;border-radius:18px;padding:10px 12px;margin:12px 0}
+@media not all and (min-width:860px) and (orientation:landscape){.cols,.cols>div{display:contents}}
+@media (min-width:860px) and (orientation:landscape){
+.vinyl{width:min(26vw,44vh,340px)}
+.stick{position:static;flex-direction:column;background:none}.stick h2,.stick p{text-align:center}
+.stick .vinyl{width:min(20vw,36vh,260px);padding:11px}.stick .lbl{font-size:34px}.stick .vinyl.counting .lbl{font-size:100px}
+}
 </style></head><body><main id="app"></main><script>
 const RAW=`#Original
 Tutti Frutti~Little Richard~1955
@@ -704,10 +721,16 @@ const div=(c,...k)=>el("div",{className:c},...k),p=(t,c="")=>el("p",{textContent
 const tint=(e,c)=>{e.style.setProperty("--c",c);return e};
 let keys=false;
 const main=()=>app.querySelector(".big:not(:disabled)")||app.querySelector(".vinyl:not(:disabled)")||app.querySelector("button:not(:disabled)");
-const show=(...k)=>{app.replaceChildren(...k);scrollTo(0,0);if(keys)setTimeout(()=>main()?.focus({preventScroll:true}))};
+/* un doble toque no debe pulsar lo que aparece en la pantalla siguiente */
+let shownAt=0;
+app.addEventListener("click",e=>{if(Date.now()-shownAt<350){e.stopPropagation();e.preventDefault()}},true);
+const show=(...k)=>{app.replaceChildren(...k);scrollTo(0,0);shownAt=Date.now();if(keys)setTimeout(()=>main()?.focus({preventScroll:true}))};
+/* repinta la misma pantalla sin mover el scroll */
+const again=f=>{const y=scrollY,at=shownAt;f();scrollTo(0,y);shownAt=at};
 const cols=(a,b)=>div("cols",div("",...a),div("",...b));
 const card=s=>tint(div("card",el("b",{textContent:s.y}),el("span",{},el("strong",{textContent:s.t}),el("br"),s.a)),LOOK[s.c]?.[1]||"#ff2e88");
-function seg(opts,val,set){const d=div("seg");const paint=v=>d.replaceChildren(...opts.map(([k,t])=>btn(t,()=>{set(k);saveC();paint(k);if(keys)d.querySelector(".on")?.focus()},k===v?"on":"")));paint(val);return d}
+const mini=s=>{const c=card(s);c.classList.add("mini");c.lastChild.replaceChildren(el("strong",{textContent:s.t})," · "+s.a);return c};
+function seg(opts,val,set,off=()=>false){const d=div("seg");const paint=v=>d.replaceChildren(...opts.map(([k,t])=>{const b=btn(t,()=>{set(k);saveC();paint(k);if(keys)d.querySelector(".on")?.focus()},k===v?"on":"");b.disabled=off(k);return b}));paint(val);return d}
 const CLIENT_ID="c1603596f5b9472cab3ccbc12b2f4533",SPK="anio-sp",REDIR=location.origin+location.pathname;
 const sp=()=>{try{return JSON.parse(localStorage.getItem(SPK))||{}}catch(e){return {}}};
 const spSet=o=>localStorage.setItem(SPK,JSON.stringify({...sp(),...o}));
@@ -790,38 +813,42 @@ async function play(){
 }
 function player(){
  const ic=el("span",{className:"lbl",textContent:"▶"}),v=el("button",{type:"button",className:"vinyl",onclick:()=>sounding?halt():play()},el("span",{className:"disc"}),ic);
- const msg=p("","msg");
- ui={v,ic,msg};setTimeout(paint);
- const opts=el("details",{},el("summary",{textContent:"Opciones de la muestra"}),sampleControls());
- return div("deck",v,msg,opts)
+ ui={v,ic,msg:p("","msg")};setTimeout(paint);return ui
 }
 function sampleControls(){return div("",p("Cuánto suena","soft"),seg([[15,"15 s"],[30,"30 s"],[60,"1 min"],[0,"Sin parar"]],C.dur,k=>{halt();C.dur=k}),p("Desde dónde","soft"),seg([["begin","Principio"],["rand","Al azar"],["mid","Estribillo aprox."]],C.start,k=>{halt();C.start=k}),p("Cuenta atrás antes de revelar","soft"),seg([[0,"No"],[3,"3 s"],[5,"5 s"],[10,"10 s"],[20,"20 s"]],C.count,k=>C.count=k))}
 /* ---------- portada ---------- */
 function home(){
  halt();
- const prev=read(KEY),names=div(""),count=div("");
+ const saved=read(KEY),prev=saved&&(saved.win==null||saved.res)?saved:null,most=prev?Math.max(...prev.teams.map(t=>t.line.length)):0;
+ if(prev){C.n=prev.teams.length;if(C.goal<=most)C.goal=prev.goal}
+ const names=div(""),count=div("");
  const drawNames=()=>names.replaceChildren(...Array.from({length:C.n},(_,i)=>tint(el("input",{type:"text",maxLength:18,value:C.names[i]||"Equipo "+(i+1),ariaLabel:"Nombre del equipo "+(i+1),oninput:e=>{C.names[i]=e.target.value;saveC()}}),TC[i])));
- count.append(seg([2,3,4,5,6].map(i=>[i,String(i)]),C.n,k=>{C.n=k;drawNames()}));drawNames();
+ if(prev)count.append(p("Para cambiar el número de equipos hay que reiniciar la partida.","soft"));
+ else count.append(seg([2,3,4,5,6].map(i=>[i,String(i)]),C.n,k=>{C.n=k;drawNames()}));drawNames();
  const tiles=div("tiles"),total=p("","soft");
  const go=btn("¡A jugar!",()=>{
   const deck=mix(ALL.filter(s=>C.cats.includes(s.c)));
-  S={deck,goal:C.goal,mode:C.mode,turn:0,win:null,teams:Array.from({length:C.n},(_,k)=>({n:(C.names[k]||"").trim()||"Equipo "+(k+1),k:2,line:[deck.pop()]}))};next()},"big");
+  S={deck,out:[],cats:[...C.cats],goal:C.goal,mode:C.mode,turn:0,win:null,teams:Array.from({length:C.n},(_,k)=>({n:(C.names[k]||"").trim()||"Equipo "+(k+1),k:2,line:[deck.pop()]}))};next()},"big");
+ const cont=btn("Seguir la partida",()=>resume(prev),"big");
+ const reset=div("");
+ const ask=()=>reset.replaceChildren(p("¿Seguro? Se pierden las cartas y las fichas de todos.","msg"),div("row",btn("Sí, reiniciar",()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;home()},"mid"),btn("Cancelar",idle)));
+ const idle=()=>reset.replaceChildren(btn("🔄 Reiniciar partida",ask));idle();
  const drawTiles=()=>{tiles.replaceChildren(...CATS.map((c,i)=>{const on=C.cats.includes(i);
    const b=el("button",{type:"button",className:"tile"+(on?" on":""),ariaPressed:on,onclick:()=>{C.cats=on?C.cats.filter(x=>x!=i):[...C.cats,i];saveC();drawTiles();if(keys)tiles.children[i].focus()}},el("i",{textContent:LOOK[i][0]}),c,el("small",{textContent:ALL.filter(s=>s.c==i).length+" canciones"}));return tint(b,LOOK[i][1])}));
-  const n=ALL.filter(s=>C.cats.includes(s.c)).length;total.textContent=n+" canciones en el mazo";go.disabled=n<20};drawTiles();
+  const n=ALL.filter(s=>C.cats.includes(s.c)).length;total.textContent=n+" canciones en el mazo";go.disabled=cont.disabled=n<20};drawTiles();
  const linked=!!sp().rt;
  show(cols([h("Adivina el año","h1"),p("Suena un temazo. ¿Sabrías decir de cuándo es?"),
-  ...(prev&&prev.win==null?[btn("Seguir la partida",()=>{S=prev;turn()},"mid")]:[]),
+  ...(prev?[div("game",p("Partida en curso"),scores(prev),p("Podéis cambiar las opciones y seguir jugando.","soft"),reset)]:[]),
   ...(linked?[]:[spotifyBox()]),
   h("¿Qué suena hoy?","h3"),tiles,total],
-  [h("¿Cuántos equipos?","h3"),count,names,
-  h("Cartas para ganar","h3"),seg([[7,"7 · exprés"],[10,"10 · normal"],[15,"15 · maratón"]],C.goal,k=>C.goal=k),
+  [h(prev?"Equipos":"¿Cuántos equipos?","h3"),count,names,
+  h("Cartas para ganar","h3"),seg([[7,"7 · exprés"],[10,"10 · normal"],[15,"15 · maratón"]],C.goal,k=>C.goal=k,k=>k<=most),
   h("Dificultad","h3"),seg([["o","Original"],["p","Pro"],["e","Experto"]],C.mode,k=>C.mode=k),
   p("Original: colocar el año. Pro: además, título y artista. Experto: título, artista y año exacto.","soft"),
   h("La muestra","h3"),sampleControls(),
-  el("details",{},el("summary",{textContent:"Cómo se juega"}),p("Cada equipo empieza con una carta y 2 fichas (máximo 5). Escuchad y colocad la canción en vuestra línea del tiempo."),p("Con 1 ficha cambiáis de canción, o robáis: marcáis otro hueco antes de revelar. Si el equipo del turno falla y acertáis, la carta es vuestra."),p("Con 3 fichas os lleváis la carta sin adivinar. En Original, decir título y artista da 1 ficha.")),
+  el("details",{},el("summary",{textContent:"Cómo se juega"}),p("Cada equipo empieza con una carta y 2 fichas (máximo 5). Escuchad y colocad la canción en vuestra línea del tiempo."),p("Con 1 ficha cambiáis de canción, o robáis: tocáis otro hueco antes de revelar. Si el equipo del turno falla y acertáis, la carta es vuestra."),p("Con 3 fichas os lleváis la carta sin adivinar. En Original, decir título y artista da 1 ficha.")),
   ...(linked?[el("details",{},el("summary",{textContent:"Spotify conectado · elegir altavoz"}),spotifyBox())]:[]),
-  div("dock",go)]));
+  div("dock",prev?cont:go)]));
 }
 function spotifyBox(){const c=sp();
  if(c.rt){const sel=el("select",{ariaLabel:"Dónde suena",onchange:()=>spSet({dev:sel.value})}),msg=p("","msg");
@@ -829,53 +856,93 @@ function spotifyBox(){const c=sp();
   return div("",sel,msg,btn("Actualizar la lista",list),btn("Desconectar Spotify",()=>{localStorage.removeItem(SPK);home()},"link"))}
  return div("",h("Conecta tu Spotify","h3"),p("Solo una vez. Necesitas Spotify Premium.","soft"),btn("Conectar Spotify",()=>login(CLIENT_ID),"mid"))}
 /* ---------- partida ---------- */
-function draw(){if(!S.deck.length){const used=new Set(S.teams.flatMap(t=>t.line.map(s=>s.t+s.a)));S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!used.has(s.t+s.a)));if(!S.deck.length)S.deck=mix(ALL.filter(s=>!used.has(s.t+s.a)))}return S.deck.pop()}
-function next(){halt();S.song=draw();S.pos=null;S.cdEnd=null;S.pick=null;S.steals={};save();turn()}
-const scores=()=>div("scores",...S.teams.map((t,k)=>tint(el("span",{className:"chip"+(k==S.turn?" now":""),textContent:t.n+"  🎵"+t.line.length+"/"+S.goal+"  🪙"+t.k}),TC[k])));
+/* vuelve a la partida guardada con las opciones que haya ahora en el menú */
+function resume(g){
+ S=g;S.goal=C.goal;S.mode=C.mode;S.cdEnd=null;
+ const rename=ts=>ts.forEach((t,k)=>t.n=(C.names[k]||"").trim()||t.n);rename(S.teams);if(S.res)rename(S.res.base);
+ if(String([...C.cats].sort())!=String([...(S.cats||[])].sort())){
+  const gone=new Set([...(S.out||[]),...S.teams.flatMap(t=>t.line.map(id)),...(S.song?[id(S.song)]:[])]);
+  S.cats=[...C.cats];S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!gone.has(id(s))))}
+ save();turn()}
+const id=s=>s.t+s.a;
+function draw(){if(!S.deck.length){const used=new Set(S.teams.flatMap(t=>t.line.map(s=>s.t+s.a)));S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!used.has(s.t+s.a)));if(!S.deck.length)S.deck=mix(ALL.filter(s=>!used.has(s.t+s.a)))}const s=S.deck.pop();(S.out||=[]).push(id(s));return s}
+function next(){halt();S.song=draw();S.pos=null;S.cdEnd=null;S.pick=null;S.res=null;S.noCd=false;S.steals={};save();turn();if(sp().rt)play()}
+const scores=(g=S)=>div("scores",...g.teams.map((t,k)=>tint(el("span",{className:"chip"+(k==g.turn?" now":""),textContent:t.n+"  🎵"+t.line.length+"/"+g.goal+"  🪙"+t.k}),TC[k])));
 const exit=()=>btn("Salir al menú (la partida se guarda)",home,"link");
-const banner=(k,title,sub)=>tint(div("banner",h(title),p(sub)),TC[k]);
-function timeline(t,onSlot,taken={}){const k=[],L=t.line;for(let i=0;i<=L.length;i++){
- const txt=i==0?"Antes de "+L[0].y:i==L.length?"Después de "+L[i-1].y:"Entre "+L[i-1].y+" y "+L[i].y;
- const b=btn(taken[i]?txt+": "+taken[i]:txt,()=>onSlot(i),"gap");b.disabled=!!taken[i];k.push(b);if(i<L.length)k.push(card(L[i]))}return div("",...k)}
+const slotText=(L,i)=>i==0?"Antes de "+L[0].y:i==L.length?"Después de "+L[i-1].y:"Entre "+L[i-1].y+" y "+L[i].y;
+function timeline(t,onSlot){const k=[],L=t.line;for(let i=0;i<=L.length;i++){k.push(btn(slotText(L,i),()=>onSlot(i),"gap"));if(i<L.length)k.push(card(L[i]))}return div("",...k)}
 function turn(){
- if(S.win!=null)return end();if(S.pick!=null)return steal();
- const t=S.teams[S.turn];
+ if(S.res)return result();if(S.win!=null)return end();if(!S.song)return pass();if(S.pick!=null)return steal();
+ const t=S.teams[S.turn],pl=player();
  const skip=btn("⏭️ Otra canción · 1 🪙",()=>{t.k--;next()});skip.disabled=t.k<1;
- const buy=btn("🛒 Comprarla · 3 🪙",()=>{halt();const s=S.song;t.k-=3;give(t,s);show(h("¡Carta comprada!"),card(s),scores(),btn("Siguiente turno",pass,"big"))});buy.disabled=t.k<3;
- show(scores(),cols([banner(S.turn,"Turno de "+t.n,innerWidth>innerHeight&&innerWidth>=860?"Subid el volumen y a escuchar":"Móvil boca abajo y a escuchar"),player(),cdBox(false)],[h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;S.noCd=sounding||loading;save();steal()}),div("row",skip,buy),div("row",exit())]));
+ const buy=btn("🛒 Comprarla · 3 🪙",()=>{halt();const s=S.song;t.k-=3;give(t,s);S.song=null;save();show(h("¡Carta comprada!"),card(s),scores(),btn(S.win!=null?"Ver ganador 🏆":"Siguiente turno",pass,"big"))});buy.disabled=t.k<3;
+ show(scores(),cols([tint(div("banner",h("Turno de "+t.n)),TC[S.turn]),div("deck",pl.v,pl.msg),cdBox(false)],[h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;S.noCd=sounding||loading;robber=null;save();steal()}),div("row",skip,buy),div("row",exit())]));
 }
+/* la línea entera con el hueco elegido marcado; los libres se tocan para robar */
+let robber=null;
 function steal(){
- const t=S.teams[S.turn],taken={[S.pick]:t.n};for(const [k,i] of Object.entries(S.steals))taken[i]="roba "+S.teams[k].n;
- const who=S.teams.map((x,k)=>({x,k})).filter(o=>o.k!=S.turn&&!(o.k in S.steals)&&o.x.k>0);
- show(scores(),cols([h("¿Alguien roba? 🏴‍☠️"),p(t.n+" ya ha elegido. Robar cuesta 1 🪙."),
-  ...who.map(({x,k})=>tint(btn("Roba "+x.n,()=>show(banner(k,x.n+", elegid hueco","En la línea de "+t.n),timeline(t,i=>{x.k--;S.steals[k]=i;save();steal()},taken),btn("No robar",steal)),"banner"),TC[k]))],
-  [player(),
-  div("row",btn("Cambiar mi hueco",()=>{if(Object.keys(S.steals).length)return alert("Ya han robado: no se puede cambiar.");S.pick=null;save();turn()},"link"),exit()),
-  div("dock",cdBox(true))]));
+ const t=S.teams[S.turn],L=t.line,pl=player(),robbed=Object.keys(S.steals).length>0;
+ const who=S.teams.map((x,k)=>k).filter(k=>k!=S.turn&&!(k in S.steals)&&S.teams[k].k>0);
+ if(!who.includes(robber))robber=who.length==1?who[0]:null;
+ const redo=()=>again(steal),rows=[];
+ for(let i=0;i<=L.length;i++){
+  const th=Object.keys(S.steals).find(k=>S.steals[k]==i);let b;
+  if(i==S.pick){b=tint(btn("👉 "+t.n+": "+slotText(L,i).toLowerCase(),()=>{},"gap mine"),TC[S.turn]);b.disabled=true;b.id="picked"}
+  else if(th!=null)b=tint(btn("🏴‍☠️ "+S.teams[th].n+": "+slotText(L,i).toLowerCase()+" · quitar ✕",()=>{S.teams[th].k++;delete S.steals[th];save();redo()},"gap mine"),TC[th]);
+  else{b=btn(slotText(L,i),()=>{S.teams[robber].k--;S.steals[robber]=i;robber=null;save();redo()},"gap");b.disabled=robber==null}
+  rows.push(b);if(i<L.length)rows.push(mini(L[i]))}
+ const sub=!who.length?(robbed?"Robo marcado.":"Nadie más tiene fichas."):robber!=null?S.teams[robber].n+": tocad un hueco libre para robar · 1 🪙":"Elegid qué equipo roba · 1 🪙";
+ const change=btn("Cambiar mi hueco",()=>{S.pick=null;save();turn()},"link");change.disabled=robbed;
+ const pickers=S.teams.length>2&&who.length?[div("row",...who.map(k=>{const b=tint(btn(S.teams[k].n,()=>{robber=k;redo()},"toggle"),TC[k]);b.style.cssText+=";text-align:center;border-color:var(--c)"+(k==robber?";background:var(--c);color:var(--ink)":"");b.ariaPressed=k==robber;return b}))]:[];
+ show(scores(),cols([div("stick",pl.v,div("",h(who.length?"¿Alguien roba? 🏴‍☠️":"¡Hueco elegido!"),p(sub),pl.msg)),...pickers],
+  [div("",...rows),div("row",change,exit()),div("dock",cdBox(true))]));
+ document.getElementById("picked").scrollIntoView({block:"center"});
 }
 const fits=(L,i,y)=>(i==0||L[i-1].y<=y)&&(i==L.length||y<=L[i].y);
-function give(t,s){t.line.push(s);t.line.sort((a,b)=>a.y-b.y);if(t.line.length>=S.goal)S.win=S.teams.indexOf(t);S.pick=null;S.song=null;save()}
-function reveal(){
- halt();
- const t=S.teams[S.turn],s=S.song,said={};
- const toggle=(k,text)=>{const b=btn("⬜ "+text,()=>{said[k]=!said[k];b.classList.toggle("on",said[k]);b.textContent=(said[k]?"✅ ":"⬜ ")+text;b.ariaPressed=said[k]},"toggle");b.ariaPressed=false;return b};
- const yb=div("year");yb.textContent=s.y;
- const opts=[toggle("name",S.mode=="o"?t.n+" ha dicho título y artista (+1 🪙)":"Han acertado título y artista")];
- if(S.mode=="e")opts.push(toggle("exact","Han dicho el año exacto"));
- show(cols([div("ticket",yb,h(s.t),p(s.a))],[...opts,
-  div("row",btn("El año está mal",()=>{const v=+prompt("Año correcto",s.y);if(v>1900&&v<2030){s.y=v;yb.textContent=v;save()}},"link")),
-  div("dock",btn("Puntuar",()=>{
-   let ok=fits(t.line,S.pick,s.y);if(S.mode!="o")ok=ok&&said.name;if(S.mode=="e")ok=ok&&said.exact;
-   let msg,sub,won=false;
-   if(ok){msg="¡Temazo!";sub="La carta es para "+t.n;won=true;give(t,s)}
-   else{const w=Object.entries(S.steals).find(([k,i])=>fits(t.line,i,s.y));
-    if(w){const x=S.teams[w[0]];msg="¡Robada!";sub=x.n+" se lleva la carta";won=true;give(x,s)}else{msg="¡Uy, casi!";sub="Nadie se la lleva";S.pick=null;S.song=null}}
-   if(S.mode=="o"&&said.name)t.k=Math.min(5,t.k+1);
-   save();show(cols([h(msg,"h1"),p(sub),card(s)],[scores(),btn("Siguiente turno",pass,"big")]));if(won)party()
-  },"big"))]));
+function give(t,s){t.line.push(s);t.line.sort((a,b)=>a.y-b.y);if(t.line.length>=S.goal)S.win=S.teams.indexOf(t)}
+function reveal(){halt();S.cdEnd=null;S.res={said:{},base:JSON.parse(JSON.stringify(S.teams))};save();result(true)}
+/* reparte la carta partiendo siempre de cómo estaba todo al revelar, así se puede corregir sin sumar dos veces */
+function score(){
+ const {said,base}=S.res,s=S.song;S.teams=JSON.parse(JSON.stringify(base));S.win=null;
+ const t=S.teams[S.turn],L=base[S.turn].line,placed=fits(L,S.pick,s.y);
+ const ok=placed&&(S.mode=="o"||said.name)&&(S.mode!="e"||said.exact);
+ const w=Object.entries(S.steals).find(([k,i])=>fits(L,i,s.y));
+ if(S.mode=="o"&&said.name)t.k=Math.min(5,t.k+1);
+ let out;
+ if(ok){give(t,s);out=["¡Temazo!","La carta es para "+t.n,true]}
+ else if(w){const x=S.teams[w[0]];give(x,s);out=["¡Robada!",x.n+" se lleva la carta",true]}
+ else if(placed)out=["¡Buen hueco!","Para llevaros la carta, marcad abajo lo que habéis acertado",false];
+ else out=["¡Uy, casi!","Nadie se la lleva",false];
+ save();return {msg:out[0],sub:out[1],won:out[2],placed}
+}
+/* huecos elegidos y sitio real de la canción, con las cartas de arriba y de abajo */
+function where(){
+ const L=S.res.base[S.turn].line,s=S.song,picks=[[S.turn,S.pick],...Object.entries(S.steals)].map(([k,i])=>({k:+k,i,ok:fits(L,i,s.y)}));
+ let at=picks.find(x=>x.ok)?.i;if(at==null)for(at=0;!fits(L,at,s.y);)at++;
+ const near=new Set([at,...picks.map(x=>x.i)].flatMap(i=>[i-1,i])),rows=[];let hidden=0;
+ const flush=()=>{if(hidden)rows.push(div("more",hidden==1?"··· 1 carta más ···":"··· "+hidden+" cartas más ···"));hidden=0};
+ for(let i=0;i<=L.length;i++){
+  const here=picks.filter(x=>x.i==i);
+  if(here.length||i==at)flush();
+  for(const x of here)if(i!=at)rows.push(tint(div("mark",(x.ok?"✅ ":"❌ ")+S.teams[x.k].n+": "+slotText(L,i).toLowerCase()),TC[x.k]));
+  if(i==at)rows.push(div("hit",mini(s),here.length?"✅ "+here.map(x=>S.teams[x.k].n).join(", ")+" acertó el hueco":"⬆️ Aquí iba la canción"));
+  if(i<L.length){if(near.has(i)){flush();rows.push(mini(L[i]))}else hidden++}}
+ flush();return div("",...rows)}
+function result(fresh){
+ const {msg,sub,won,placed}=score(),s=S.song,said=S.res.said,t=S.teams[S.turn];
+ const redo=()=>again(()=>result(!won));
+ const toggle=(k,text)=>{const b=btn((said[k]?"✅ ":"⬜ ")+text,()=>{said[k]=!said[k];redo()},"toggle"+(said[k]?" on":""));b.ariaPressed=!!said[k];return b};
+ const opts=[];
+ if(S.mode=="o")opts.push(toggle("name",t.n+" ha dicho título y artista (+1 🪙)"));
+ else if(placed){opts.push(toggle("name","Han acertado título y artista"));if(S.mode=="e")opts.push(toggle("exact","Han dicho el año exacto"))}
+ const c=cols([h(msg,"h1"),p(sub),div("ticket",el("div",{className:"year",textContent:s.y}),h(s.t),p(s.a))],
+  [where(),...opts,scores(),
+  div("row",btn("El año está mal",()=>{const v=+prompt("Año correcto",s.y);if(v>1900&&v<2030){s.y=v;redo()}},"link"),exit()),
+  div("dock",btn(S.win!=null?"Ver ganador 🏆":"Siguiente turno",pass,"big"))]);
+ c.classList.add("result");show(c);if(won&&fresh)party();
 }
 function party(){for(let i=0;i<60;i++){const c=el("i",{className:"confetti"});c.style.left=Math.random()*100+"vw";c.style.background=TC[i%6];c.style.animationDelay=Math.random()*.7+"s";document.body.append(c);setTimeout(()=>c.remove(),3600)}}
-function pass(){if(S.win!=null)return end();S.turn=(S.turn+1)%S.teams.length;next()}
+function pass(){S.res=null;save();if(S.win!=null)return end();S.turn=(S.turn+1)%S.teams.length;next()}
 function end(){const t=S.teams[S.win];show(h("¡Gana "+t.n+"!","h1"),p("🏆 Su banda sonora de la victoria:"),div("",...t.line.map(card)),scores(),btn("Otra partida",()=>{try{localStorage.removeItem(KEY)}catch(e){}home()},"big"));party()}
 addEventListener("keydown",e=>{
  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d&&e.key!="Enter")return;keys=true;if(!d)return;
