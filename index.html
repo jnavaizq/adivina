@@ -732,6 +732,8 @@ let timer=null,tick=null,seq=0,sounding=false,loading=false,ui=null,lock=null;
 const startCd=()=>{if(S&&S.song&&C.count){S.cdEnd=Date.now()+C.count*1000;save()}};
 function countdown(){
  const box=document.getElementById("cd");if(!box||!S||!S.song)return;
+ /* si han elegido hueco mientras sonaba, no hay cuenta atrás */
+ if(S.noCd&&S.pick!=null){S.cdEnd=null;disc(0);if(box.dataset.k!="go"){box.dataset.k="go";box.replaceChildren(btn("Revelar",reveal,"big"));if(keys)box.firstChild.focus()}return}
  const revealing=box.dataset.reveal=="1",busy=sounding||loading;
  if(revealing&&C.count&&!busy&&!S.cdEnd)startCd();
  const left=S.cdEnd?Math.ceil((S.cdEnd-Date.now())/1000):0,counting=!!C.count&&!busy&&left>0;
@@ -839,7 +841,7 @@ function turn(){
  const t=S.teams[S.turn];
  const skip=btn("⏭️ Otra canción · 1 🪙",()=>{t.k--;next()});skip.disabled=t.k<1;
  const buy=btn("🛒 Comprarla · 3 🪙",()=>{halt();const s=S.song;t.k-=3;give(t,s);show(h("¡Carta comprada!"),card(s),scores(),btn("Siguiente turno",pass,"big"))});buy.disabled=t.k<3;
- show(scores(),cols([banner(S.turn,"Turno de "+t.n,innerWidth>innerHeight&&innerWidth>=860?"Subid el volumen y a escuchar":"Móvil boca abajo y a escuchar"),player(),cdBox(false)],[h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;save();steal()}),div("row",skip,buy),div("row",exit())]));
+ show(scores(),cols([banner(S.turn,"Turno de "+t.n,innerWidth>innerHeight&&innerWidth>=860?"Subid el volumen y a escuchar":"Móvil boca abajo y a escuchar"),player(),cdBox(false)],[h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;S.noCd=sounding||loading;save();steal()}),div("row",skip,buy),div("row",exit())]));
 }
 function steal(){
  const t=S.teams[S.turn],taken={[S.pick]:t.n};for(const [k,i] of Object.entries(S.steals))taken[i]="roba "+S.teams[k].n;
