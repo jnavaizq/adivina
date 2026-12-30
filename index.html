@@ -1,16 +1,51 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adivina el año</title><style>
-*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:linear-gradient(160deg,#2b0a57,#7a1070 55%,#0b3c6e) fixed;color:#fff;min-height:100vh}
-main{max-width:520px;margin:auto;padding:16px}h1,h2,p{text-align:center;margin:8px 0}
-.box{background:#ffffff1c;border-radius:18px;padding:14px;margin:12px 0}
-button,a.b{display:block;width:100%;border:0;border-radius:14px;padding:13px;margin:7px 0;font:700 17px system-ui;background:#ffd23f;color:#231;text-align:center;text-decoration:none}
-.sec{background:#ffffff30;color:#fff}.ok{background:#3ddc84}.no{background:#ff6b6b}a.b.sp{background:#1ed760;font-size:21px;padding:20px}
-.slot{background:transparent;border:2px dashed #ffd23f;color:#ffd23f;padding:8px}.slot:disabled{opacity:.35}
-.card{background:#fff;color:#222;border-radius:12px;padding:8px 12px;display:flex;gap:12px;align-items:center}.card b{font-size:22px;color:#7a1070}.card small{line-height:1.25}
-input,select{width:100%;padding:10px;border-radius:10px;border:0;margin:4px 0 8px;font-size:16px}
-label.c{display:flex;gap:10px;padding:5px 0}label.c input{width:22px;margin:0}
-.year{font-size:64px;font-weight:900;text-align:center;color:#ffd23f}.sc{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#22104a"><title>Adivina el año</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--night:#22104a;--pink:#ff2e88;--sun:#ffd60a;--mint:#21e6c1;--tang:#ff7a1a;--ink:#1a0b33}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:500 17px/1.4 Nunito,system-ui,sans-serif;background:radial-gradient(circle at 15% 0,#ff2e8866,transparent 45%),radial-gradient(circle at 100% 30%,#21e6c13d,transparent 45%),radial-gradient(circle at 30% 100%,#ff7a1a45,transparent 50%) var(--night);background-attachment:fixed}
+main{max-width:520px;margin:auto;padding:14px 16px 36px}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;text-align:center;line-height:1.12;margin:0}
+h1{font-size:clamp(34px,11vw,52px);color:var(--sun);text-shadow:3px 3px 0 var(--pink),6px 6px 0 #00000055;margin:10px 0 6px}
+h2{font-size:26px;margin:14px 0 8px}h3{font-size:18px;text-align:left;margin:22px 0 8px;color:var(--mint)}
+p{text-align:center;margin:6px 0}.soft{opacity:.8;font-size:15px}
+button{font:900 17px Nunito,system-ui,sans-serif;border:0;cursor:pointer;color:#fff;background:#ffffff1f;border-radius:14px;padding:12px 14px;width:100%;margin:5px 0}
+button:active{transform:scale(.97)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.big{font:400 24px Bungee,Impact,sans-serif;background:var(--sun);color:var(--ink);border-radius:999px;padding:19px;box-shadow:0 6px 0 #b98e00;margin:14px 0 10px}
+.mid{background:var(--pink);box-shadow:0 4px 0 #a3104f;font-size:18px}
+.link{background:none;width:auto;font-size:14px;font-weight:700;text-decoration:underline;opacity:.75;padding:8px;margin:0}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.row>button{flex:1;min-width:0}.row>.link{flex:0 0 auto}
+.dock{position:sticky;bottom:0;padding:6px 0 8px;background:linear-gradient(transparent,var(--night) 35%);z-index:2}
+.seg{display:flex;gap:4px;background:#00000040;border-radius:16px;padding:4px}
+.seg button{margin:0;background:none;padding:9px 2px;font-size:15px;flex:1}.seg button.on{background:var(--mint);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{margin:0;text-align:left;border:3px solid var(--c);background:none;border-radius:18px;padding:11px;line-height:1.2}
+.tile i{font-style:normal;font-size:30px;display:block}.tile small{display:block;font-weight:500;opacity:.8}
+.tile.on{background:var(--c);color:var(--ink)}.tile.on small{opacity:.75}
+input[type=text]{width:100%;font:700 17px Nunito,system-ui,sans-serif;padding:11px 14px;border-radius:14px;border:0;border-left:12px solid var(--c,var(--mint));margin:4px 0;color:var(--ink)}
+select{width:100%;padding:10px;border-radius:12px;border:0;font-size:16px}
+details{margin:14px 0;background:#ffffff14;border-radius:14px;padding:10px 14px}summary{cursor:pointer;font-weight:900}details p{text-align:left}
+.banner{background:var(--c);color:var(--ink);border-radius:20px;padding:10px;margin:6px 0}.banner h2{margin:0}.banner p{margin:0;font-weight:900}
+.scores{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.chip{border:2px solid var(--c);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}.chip.now{background:var(--c);color:var(--ink)}
+.deck{display:flex;flex-direction:column;align-items:center;margin:10px 0}
+.vinyl{width:min(56vw,220px);aspect-ratio:1;border-radius:50%;padding:11px;margin:4px 0;background:conic-gradient(var(--sun) calc(var(--p,0)*1%),#ffffff26 0);position:relative}
+.disc{display:block;width:100%;height:100%;border-radius:50%;background:repeating-radial-gradient(circle,#0d0718 0 3px,#2a2038 4px 5px)}
+.vinyl.playing .disc{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.disc::before{content:"";position:absolute;inset:30%;border-radius:50%;background:conic-gradient(var(--pink),var(--tang),var(--sun),var(--mint),var(--pink))}
+.lbl{position:absolute;inset:36%;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:400 34px Bungee,sans-serif}
+.gap{background:none;border:3px dashed var(--sun);color:var(--sun);padding:9px}.gap:disabled{opacity:.5;border-color:#fff;color:#fff}
+.card{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px;margin:4px 0;border-left:12px solid var(--c,var(--pink))}
+.card b{font:400 24px Bungee,sans-serif}.card span{line-height:1.2;font-size:15px}
+.ticket{background:#fff;color:var(--ink);border-radius:22px;padding:18px;text-align:center;border-top:12px solid var(--pink);border-bottom:12px solid var(--mint);margin:10px 0}
+.ticket .year{font:400 76px/1 Bungee,sans-serif;color:var(--pink)}
+.toggle{background:#ffffff14;border:3px solid #ffffff55;text-align:left}.toggle.on{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.msg{color:var(--sun);font-weight:900;min-height:1.4em}
+.confetti{position:fixed;top:-12px;width:9px;height:15px;pointer-events:none;animation:fall 2.6s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.vinyl.playing .disc,.confetti{animation:none}.confetti{display:none}}
 </style></head><body><main id="app"></main><script>
-const RAW=`#Éxitos internacionales
+const RAW=`#Original
 Tutti Frutti~Little Richard~1955
 Only You~The Platters~1955
 Diana~Paul Anka~1957
@@ -163,201 +198,7 @@ drivers license~Olivia Rodrigo~2021
 As It Was~Harry Styles~2022
 Flowers~Miley Cyrus~2023
 Espresso~Sabrina Carpenter~2024
-#Rock
-You Really Got Me~The Kinks~1964
-Paint It Black~The Rolling Stones~1966
-Purple Haze~Jimi Hendrix~1967
-School's Out~Alice Cooper~1972
-Walk on the Wild Side~Lou Reed~1972
-More Than a Feeling~Boston~1976
-Roxanne~The Police~1978
-My Sharona~The Knack~1979
-Another One Bites the Dust~Queen~1980
-Crazy Train~Ozzy Osbourne~1980
-Under Pressure~Queen & David Bowie~1981
-Here I Go Again~Whitesnake~1982
-Pour Some Sugar on Me~Def Leppard~1987
-Under the Bridge~Red Hot Chili Peppers~1991
-Killing in the Name~Rage Against the Machine~1992
-Are You Gonna Go My Way~Lenny Kravitz~1993
-Black Hole Sun~Soundgarden~1994
-Bitter Sweet Symphony~The Verve~1997
-Chop Suey!~System of a Down~2001
-Last Nite~The Strokes~2001
-Bring Me to Life~Evanescence~2003
-Take Me Out~Franz Ferdinand~2004
-I Bet You Look Good on the Dancefloor~Arctic Monkeys~2005
-Radioactive~Imagine Dragons~2012
-Do I Wanna Know?~Arctic Monkeys~2013
-(I Can't Get No) Satisfaction~The Rolling Stones~1965
-Light My Fire~The Doors~1967
-Born to Be Wild~Steppenwolf~1968
-Whole Lotta Love~Led Zeppelin~1969
-Proud Mary~Creedence Clearwater Revival~1969
-Paranoid~Black Sabbath~1970
-Stairway to Heaven~Led Zeppelin~1971
-Smoke on the Water~Deep Purple~1972
-Knockin' on Heaven's Door~Bob Dylan~1973
-Sweet Home Alabama~Lynyrd Skynyrd~1974
-Born to Run~Bruce Springsteen~1975
-Hotel California~Eagles~1976
-We Will Rock You~Queen~1977
-Sultans of Swing~Dire Straits~1978
-Highway to Hell~AC/DC~1979
-London Calling~The Clash~1979
-Another Brick in the Wall, Part 2~Pink Floyd~1979
-Back in Black~AC/DC~1980
-Don't Stop Believin'~Journey~1981
-Start Me Up~The Rolling Stones~1981
-Eye of the Tiger~Survivor~1982
-Should I Stay or Should I Go~The Clash~1982
-Sunday Bloody Sunday~U2~1983
-Jump~Van Halen~1983
-Born in the U.S.A.~Bruce Springsteen~1984
-Money for Nothing~Dire Straits~1985
-The Final Countdown~Europe~1986
-Livin' on a Prayer~Bon Jovi~1986
-Sweet Child o' Mine~Guns N' Roses~1987
-With or Without You~U2~1987
-Smells Like Teen Spirit~Nirvana~1991
-Enter Sandman~Metallica~1991
-Nothing Else Matters~Metallica~1991
-Creep~Radiohead~1992
-Basket Case~Green Day~1994
-Don't Speak~No Doubt~1995
-Song 2~Blur~1997
-Californication~Red Hot Chili Peppers~1999
-In the End~Linkin Park~2000
-It's My Life~Bon Jovi~2000
-Seven Nation Army~The White Stripes~2003
-Mr. Brightside~The Killers~2003
-Boulevard of Broken Dreams~Green Day~2004
-Use Somebody~Kings of Leon~2008
-Sex on Fire~Kings of Leon~2008
-Believer~Imagine Dragons~2017
-#Fiesta y placeres culpables
-Born to Be Alive~Patrick Hernandez~1979
-Hot Stuff~Donna Summer~1979
-Self Control~Laura Branigan~1984
-Voyage Voyage~Desireless~1986
-Mr. Vain~Culture Beat~1993
-No Limit~2 Unlimited~1993
-Freed from Desire~Gala~1996
-Around the World (La La La La La)~ATC~2000
-Stereo Love~Edward Maya~2009
-Alejandro~Lady Gaga~2009
-TiK ToK~Kesha~2009
-Timber~Pitbull ft. Kesha~2013
-Go West~Pet Shop Boys~1993
-Daddy Cool~Boney M.~1976
-Rivers of Babylon~Boney M.~1978
-Gimme! Gimme! Gimme!~ABBA~1979
-Celebration~Kool & the Gang~1980
-Tainted Love~Soft Cell~1981
-It's Raining Men~The Weather Girls~1982
-Wake Me Up Before You Go-Go~Wham!~1984
-You're My Heart, You're My Soul~Modern Talking~1984
-The Ketchup Song (Aserejé)~Las Ketchup~2002
-Macarena~Los del Río~1993
-Ice Ice Baby~Vanilla Ice~1990
-U Can't Touch This~MC Hammer~1990
-Rhythm Is a Dancer~Snap!~1992
-All That She Wants~Ace of Base~1992
-The Rhythm of the Night~Corona~1993
-Saturday Night~Whigfield~1993
-Cotton Eye Joe~Rednex~1994
-Scatman~Scatman John~1994
-Boombastic~Shaggy~1995
-Coco Jamboo~Mr. President~1996
-Barbie Girl~Aqua~1997
-MMMBop~Hanson~1997
-Everybody (Backstreet's Back)~Backstreet Boys~1997
-Blue (Da Ba Dee)~Eiffel 65~1998
-Mambo No. 5~Lou Bega~1999
-Boom, Boom, Boom, Boom!!~Vengaboys~1999
-Who Let the Dogs Out~Baha Men~2000
-Bye Bye Bye~NSYNC~2000
-Whenever, Wherever~Shakira~2001
-Dragostea Din Tei~O-Zone~2003
-Sk8er Boi~Avril Lavigne~2002
-Axel F~Crazy Frog~2005
-Sexy and I Know It~LMFAO~2011
-Party Rock Anthem~LMFAO~2011
-Gangnam Style~PSY~2012
-What Makes You Beautiful~One Direction~2011
-Baby~Justin Bieber~2010
-The Fox (What Does the Fox Say?)~Ylvis~2013
-#Verano
-Under the Boardwalk~The Drifters~1964
-Vamos a la playa~Righeira~1983
-Club Tropicana~Wham!~1983
-Cruel Summer~Bananarama~1983
-Sunshine Reggae~Laid Back~1983
-Boys (Summertime Love)~Sabrina~1987
-Vamos a bailar~Paola e Chiara~2000
-Summer Jam~The Underdog Project~2000
-Murder on the Dancefloor~Sophie Ellis-Bextor~2001
-Let Me Love You~DJ Snake ft. Justin Bieber~2016
-Summer in the City~The Lovin' Spoonful~1966
-Here Comes the Sun~The Beatles~1969
-In the Summertime~Mungo Jerry~1970
-Kokomo~The Beach Boys~1988
-Lambada~Kaoma~1989
-Summer of '69~Bryan Adams~1984
-Walking on Sunshine~Katrina and the Waves~1983
-Summer Nights~John Travolta & Olivia Newton-John~1978
-La Isla Bonita~Madonna~1986
-Mas Que Nada~Sérgio Mendes & Brasil '66~1966
-Bailando (ft. Gente de Zona)~Enrique Iglesias~2014
-Danza Kuduro~Don Omar & Lucenzo~2010
-Summer~Calvin Harris~2014
-Cheerleader (Felix Jaehn Remix)~OMI~2014
-Lean On~Major Lazer~2015
-One Dance~Drake~2016
-Despacito~Luis Fonsi ft. Daddy Yankee~2017
-Mi Gente~J Balvin & Willy William~2017
-Señorita~Shawn Mendes & Camila Cabello~2019
-Watermelon Sugar~Harry Styles~2019
-#Cine y series
-Singin' in the Rain~Gene Kelly~1952
-Goldfinger~Shirley Bassey~1964
-Born Free~Matt Monro~1966
-Gonna Fly Now~Bill Conti~1976
-Xanadu~Olivia Newton-John~1980
-Up Where We Belong~Joe Cocker & Jennifer Warnes~1982
-Maniac~Michael Sembello~1983
-A View to a Kill~Duran Duran~1985
-Kiss from a Rose~Seal~1994
-Hakuna Matata~El Rey León~1994
-Can You Feel the Love Tonight~Elton John~1994
-Men in Black~Will Smith~1997
-Skyfall~Adele~2012
-Everything Is Awesome~Tegan and Sara~2014
-Peaches~Jack Black~2023
-Moon River~Audrey Hepburn~1961
-The Sound of Silence~Simon & Garfunkel~1964
-Mrs. Robinson~Simon & Garfunkel~1968
-Raindrops Keep Fallin' on My Head~B.J. Thomas~1969
-You're the One That I Want~John Travolta & Olivia Newton-John~1978
-Fame~Irene Cara~1980
-Flashdance... What a Feeling~Irene Cara~1983
-Footloose~Kenny Loggins~1984
-Ghostbusters~Ray Parker Jr.~1984
-The Power of Love~Huey Lewis and the News~1985
-Don't You (Forget About Me)~Simple Minds~1985
-Take My Breath Away~Berlin~1986
-(I've Had) The Time of My Life~Bill Medley & Jennifer Warnes~1987
-I'll Be There for You~The Rembrandts~1995
-My Heart Will Go On~Céline Dion~1997
-I Don't Want to Miss a Thing~Aerosmith~1998
-Let It Go~Idina Menzel~2013
-See You Again~Wiz Khalifa ft. Charlie Puth~2015
-Can't Stop the Feeling!~Justin Timberlake~2016
-City of Stars~Ryan Gosling & Emma Stone~2016
-This Is Me~Keala Settle~2017
-We Don't Talk About Bruno~Reparto de Encanto~2021
-What Was I Made For?~Billie Eilish~2023
-#Pop y rock en español
+#En español
 Groenlandia~Zombies~1980
 Perlas ensangrentadas~Alaska y Dinarama~1983
 Camino Soria~Gabinete Caligari~1987
@@ -446,74 +287,6 @@ Malamente~Rosalía~2018
 Lo malo~Aitana y Ana Guerra~2018
 SloMo~Chanel~2021
 Zorra~Nebulossa~2024
-#Latino y verano en español
-El bodeguero~Nat King Cole~1958
-Devórame otra vez~Lalo Rodríguez~1988
-Visa para un sueño~Juan Luis Guerra~1989
-Tiburón~Proyecto Uno~1995
-Cuando calienta el sol~Luis Miguel~1987
-La incondicional~Luis Miguel~1989
-Te quiero~Nigga (Flex)~2007
-Ella y yo~Aventura ft. Don Omar~2005
-Lloraré las penas~David Bisbal~2002
-Rosa pastel~Belanova~2005
-Bonito~Jarabe de Palo~2003
-Darte un beso~Prince Royce~2013
-Travesuras~Nicky Jam~2014
-El perdón~Nicky Jam & Enrique Iglesias~2015
-Chantaje~Shakira ft. Maluma~2016
-Reggaetón lento~CNCO~2016
-Dákiti~Bad Bunny & Jhay Cortez~2020
-Hawái~Maluma~2020
-Titi me preguntó~Bad Bunny~2022
-La Bachata~Manuel Turizo~2022
-Guantanamera~Celia Cruz~1968
-Oye como va~Santana~1970
-Pedro Navaja~Rubén Blades & Willie Colón~1978
-Burbujas de amor~Juan Luis Guerra~1990
-Ojalá que llueva café~Juan Luis Guerra~1989
-La bilirrubina~Juan Luis Guerra~1990
-Sopa de caracol~Banda Blanca~1991
-Como la flor~Selena~1992
-Mi tierra~Gloria Estefan~1993
-La gota fría~Carlos Vives~1993
-Suavemente~Elvis Crespo~1998
-María~Ricky Martin~1995
-La copa de la vida~Ricky Martin~1998
-Estoy aquí~Shakira~1995
-Ciega, sordomuda~Shakira~1998
-Bomba~King África~2000
-La bomba~Azul Azul~2000
-La negra tiene tumbao~Celia Cruz~2001
-La vida es un carnaval~Celia Cruz~1998
-A Dios le pido~Juanes~2002
-Obsesión~Aventura~2002
-Gasolina~Daddy Yankee~2004
-Rakata~Wisin & Yandel~2005
-Atrévete-te-te~Calle 13~2005
-Limón y sal~Julieta Venegas~2006
-La tortura~Shakira ft. Alejandro Sanz~2005
-Labios compartidos~Maná~2006
-Rayando el sol~Maná~1990
-Oye mi amor~Maná~1992
-Vivir mi vida~Marc Anthony~2013
-Propuesta indecente~Romeo Santos~2013
-El taxi~Osmani García ft. Pitbull~2015
-La bicicleta~Carlos Vives & Shakira~2016
-Súbeme la radio~Enrique Iglesias~2017
-Échame la culpa~Luis Fonsi & Demi Lovato~2017
-Felices los 4~Maluma~2017
-Calma~Pedro Capó~2018
-Con calma~Daddy Yankee ft. Snow~2019
-Con altura~Rosalía & J Balvin~2019
-Tusa~Karol G & Nicki Minaj~2019
-Pepas~Farruko~2021
-Todo de ti~Rauw Alejandro~2021
-Me porto bonito~Bad Bunny & Chencho Corleone~2022
-Quevedo: Bzrp Music Sessions #52~Bizarrap & Quevedo~2022
-Shakira: Bzrp Music Sessions #53~Bizarrap & Shakira~2023
-Provenza~Karol G~2022
-#Clásicos en español
 Dos gardenias~Antonio Machín~1947
 Quince años tiene mi amor~Dúo Dinámico~1960
 Corazón contento~Marisol~1968
@@ -559,40 +332,306 @@ Don Diablo~Miguel Bosé~1980
 Amante bandido~Miguel Bosé~1984
 Vivir así es morir de amor~Camilo Sesto~1978
 Cómo pudiste hacerme esto a mí~Alaska y Dinarama~1984
-Resistiré~Dúo Dinámico~1988`;
+Resistiré~Dúo Dinámico~1988
+#Hits del verano
+Under the Boardwalk~The Drifters~1964
+Vamos a la playa~Righeira~1983
+Club Tropicana~Wham!~1983
+Cruel Summer~Bananarama~1983
+Sunshine Reggae~Laid Back~1983
+Boys (Summertime Love)~Sabrina~1987
+Vamos a bailar~Paola e Chiara~2000
+Summer Jam~The Underdog Project~2000
+Murder on the Dancefloor~Sophie Ellis-Bextor~2001
+Let Me Love You~DJ Snake ft. Justin Bieber~2016
+Summer in the City~The Lovin' Spoonful~1966
+Here Comes the Sun~The Beatles~1969
+In the Summertime~Mungo Jerry~1970
+Kokomo~The Beach Boys~1988
+Lambada~Kaoma~1989
+Summer of '69~Bryan Adams~1984
+Walking on Sunshine~Katrina and the Waves~1983
+Summer Nights~John Travolta & Olivia Newton-John~1978
+La Isla Bonita~Madonna~1986
+Mas Que Nada~Sérgio Mendes & Brasil '66~1966
+Bailando (ft. Gente de Zona)~Enrique Iglesias~2014
+Danza Kuduro~Don Omar & Lucenzo~2010
+Summer~Calvin Harris~2014
+Cheerleader (Felix Jaehn Remix)~OMI~2014
+Lean On~Major Lazer~2015
+One Dance~Drake~2016
+Despacito~Luis Fonsi ft. Daddy Yankee~2017
+Mi Gente~J Balvin & Willy William~2017
+Señorita~Shawn Mendes & Camila Cabello~2019
+Watermelon Sugar~Harry Styles~2019
+The Ketchup Song (Aserejé)~Las Ketchup~2002
+Macarena~Los del Río~1993
+Tiburón~Proyecto Uno~1995
+Reggaetón lento~CNCO~2016
+La Bachata~Manuel Turizo~2022
+Sopa de caracol~Banda Blanca~1991
+Suavemente~Elvis Crespo~1998
+Bomba~King África~2000
+La bomba~Azul Azul~2000
+Gasolina~Daddy Yankee~2004
+La bicicleta~Carlos Vives & Shakira~2016
+Súbeme la radio~Enrique Iglesias~2017
+Calma~Pedro Capó~2018
+Con calma~Daddy Yankee ft. Snow~2019
+Pepas~Farruko~2021
+Me porto bonito~Bad Bunny & Chencho Corleone~2022
+Quevedo: Bzrp Music Sessions #52~Bizarrap & Quevedo~2022
+Provenza~Karol G~2022
+#Fiesta latina
+El bodeguero~Nat King Cole~1958
+Devórame otra vez~Lalo Rodríguez~1988
+Visa para un sueño~Juan Luis Guerra~1989
+Cuando calienta el sol~Luis Miguel~1987
+La incondicional~Luis Miguel~1989
+Te quiero~Nigga (Flex)~2007
+Ella y yo~Aventura ft. Don Omar~2005
+Lloraré las penas~David Bisbal~2002
+Rosa pastel~Belanova~2005
+Bonito~Jarabe de Palo~2003
+Darte un beso~Prince Royce~2013
+Travesuras~Nicky Jam~2014
+El perdón~Nicky Jam & Enrique Iglesias~2015
+Chantaje~Shakira ft. Maluma~2016
+Dákiti~Bad Bunny & Jhay Cortez~2020
+Hawái~Maluma~2020
+Titi me preguntó~Bad Bunny~2022
+Guantanamera~Celia Cruz~1968
+Oye como va~Santana~1970
+Pedro Navaja~Rubén Blades & Willie Colón~1978
+Burbujas de amor~Juan Luis Guerra~1990
+Ojalá que llueva café~Juan Luis Guerra~1989
+La bilirrubina~Juan Luis Guerra~1990
+Como la flor~Selena~1992
+Mi tierra~Gloria Estefan~1993
+La gota fría~Carlos Vives~1993
+María~Ricky Martin~1995
+La copa de la vida~Ricky Martin~1998
+Estoy aquí~Shakira~1995
+Ciega, sordomuda~Shakira~1998
+La negra tiene tumbao~Celia Cruz~2001
+La vida es un carnaval~Celia Cruz~1998
+A Dios le pido~Juanes~2002
+Obsesión~Aventura~2002
+Rakata~Wisin & Yandel~2005
+Atrévete-te-te~Calle 13~2005
+Limón y sal~Julieta Venegas~2006
+La tortura~Shakira ft. Alejandro Sanz~2005
+Labios compartidos~Maná~2006
+Rayando el sol~Maná~1990
+Oye mi amor~Maná~1992
+Vivir mi vida~Marc Anthony~2013
+Propuesta indecente~Romeo Santos~2013
+El taxi~Osmani García ft. Pitbull~2015
+Échame la culpa~Luis Fonsi & Demi Lovato~2017
+Felices los 4~Maluma~2017
+Con altura~Rosalía & J Balvin~2019
+Tusa~Karol G & Nicki Minaj~2019
+Todo de ti~Rauw Alejandro~2021
+Shakira: Bzrp Music Sessions #53~Bizarrap & Shakira~2023
+#Rock
+You Really Got Me~The Kinks~1964
+Paint It Black~The Rolling Stones~1966
+Purple Haze~Jimi Hendrix~1967
+School's Out~Alice Cooper~1972
+Walk on the Wild Side~Lou Reed~1972
+More Than a Feeling~Boston~1976
+Roxanne~The Police~1978
+My Sharona~The Knack~1979
+Another One Bites the Dust~Queen~1980
+Crazy Train~Ozzy Osbourne~1980
+Under Pressure~Queen & David Bowie~1981
+Here I Go Again~Whitesnake~1982
+Pour Some Sugar on Me~Def Leppard~1987
+Under the Bridge~Red Hot Chili Peppers~1991
+Killing in the Name~Rage Against the Machine~1992
+Are You Gonna Go My Way~Lenny Kravitz~1993
+Black Hole Sun~Soundgarden~1994
+Bitter Sweet Symphony~The Verve~1997
+Chop Suey!~System of a Down~2001
+Last Nite~The Strokes~2001
+Bring Me to Life~Evanescence~2003
+Take Me Out~Franz Ferdinand~2004
+I Bet You Look Good on the Dancefloor~Arctic Monkeys~2005
+Radioactive~Imagine Dragons~2012
+Do I Wanna Know?~Arctic Monkeys~2013
+(I Can't Get No) Satisfaction~The Rolling Stones~1965
+Light My Fire~The Doors~1967
+Born to Be Wild~Steppenwolf~1968
+Whole Lotta Love~Led Zeppelin~1969
+Proud Mary~Creedence Clearwater Revival~1969
+Paranoid~Black Sabbath~1970
+Stairway to Heaven~Led Zeppelin~1971
+Smoke on the Water~Deep Purple~1972
+Knockin' on Heaven's Door~Bob Dylan~1973
+Sweet Home Alabama~Lynyrd Skynyrd~1974
+Born to Run~Bruce Springsteen~1975
+Hotel California~Eagles~1976
+We Will Rock You~Queen~1977
+Sultans of Swing~Dire Straits~1978
+Highway to Hell~AC/DC~1979
+London Calling~The Clash~1979
+Another Brick in the Wall, Part 2~Pink Floyd~1979
+Back in Black~AC/DC~1980
+Don't Stop Believin'~Journey~1981
+Start Me Up~The Rolling Stones~1981
+Eye of the Tiger~Survivor~1982
+Should I Stay or Should I Go~The Clash~1982
+Sunday Bloody Sunday~U2~1983
+Jump~Van Halen~1983
+Born in the U.S.A.~Bruce Springsteen~1984
+Money for Nothing~Dire Straits~1985
+The Final Countdown~Europe~1986
+Livin' on a Prayer~Bon Jovi~1986
+Sweet Child o' Mine~Guns N' Roses~1987
+With or Without You~U2~1987
+Smells Like Teen Spirit~Nirvana~1991
+Enter Sandman~Metallica~1991
+Nothing Else Matters~Metallica~1991
+Creep~Radiohead~1992
+Basket Case~Green Day~1994
+Don't Speak~No Doubt~1995
+Song 2~Blur~1997
+Californication~Red Hot Chili Peppers~1999
+In the End~Linkin Park~2000
+It's My Life~Bon Jovi~2000
+Seven Nation Army~The White Stripes~2003
+Mr. Brightside~The Killers~2003
+Boulevard of Broken Dreams~Green Day~2004
+Use Somebody~Kings of Leon~2008
+Sex on Fire~Kings of Leon~2008
+Believer~Imagine Dragons~2017
+#Guilty pleasures
+Born to Be Alive~Patrick Hernandez~1979
+Hot Stuff~Donna Summer~1979
+Self Control~Laura Branigan~1984
+Voyage Voyage~Desireless~1986
+Mr. Vain~Culture Beat~1993
+No Limit~2 Unlimited~1993
+Freed from Desire~Gala~1996
+Around the World (La La La La La)~ATC~2000
+Stereo Love~Edward Maya~2009
+Alejandro~Lady Gaga~2009
+TiK ToK~Kesha~2009
+Timber~Pitbull ft. Kesha~2013
+Go West~Pet Shop Boys~1993
+Daddy Cool~Boney M.~1976
+Rivers of Babylon~Boney M.~1978
+Gimme! Gimme! Gimme!~ABBA~1979
+Celebration~Kool & the Gang~1980
+Tainted Love~Soft Cell~1981
+It's Raining Men~The Weather Girls~1982
+Wake Me Up Before You Go-Go~Wham!~1984
+You're My Heart, You're My Soul~Modern Talking~1984
+Ice Ice Baby~Vanilla Ice~1990
+U Can't Touch This~MC Hammer~1990
+Rhythm Is a Dancer~Snap!~1992
+All That She Wants~Ace of Base~1992
+The Rhythm of the Night~Corona~1993
+Saturday Night~Whigfield~1993
+Cotton Eye Joe~Rednex~1994
+Scatman~Scatman John~1994
+Boombastic~Shaggy~1995
+Coco Jamboo~Mr. President~1996
+Barbie Girl~Aqua~1997
+MMMBop~Hanson~1997
+Everybody (Backstreet's Back)~Backstreet Boys~1997
+Blue (Da Ba Dee)~Eiffel 65~1998
+Mambo No. 5~Lou Bega~1999
+Boom, Boom, Boom, Boom!!~Vengaboys~1999
+Who Let the Dogs Out~Baha Men~2000
+Bye Bye Bye~NSYNC~2000
+Whenever, Wherever~Shakira~2001
+Dragostea Din Tei~O-Zone~2003
+Sk8er Boi~Avril Lavigne~2002
+Axel F~Crazy Frog~2005
+Sexy and I Know It~LMFAO~2011
+Party Rock Anthem~LMFAO~2011
+Gangnam Style~PSY~2012
+What Makes You Beautiful~One Direction~2011
+Baby~Justin Bieber~2010
+The Fox (What Does the Fox Say?)~Ylvis~2013
+#Cine y series
+Singin' in the Rain~Gene Kelly~1952
+Goldfinger~Shirley Bassey~1964
+Born Free~Matt Monro~1966
+Gonna Fly Now~Bill Conti~1976
+Xanadu~Olivia Newton-John~1980
+Up Where We Belong~Joe Cocker & Jennifer Warnes~1982
+Maniac~Michael Sembello~1983
+A View to a Kill~Duran Duran~1985
+Kiss from a Rose~Seal~1994
+Hakuna Matata~El Rey León~1994
+Can You Feel the Love Tonight~Elton John~1994
+Men in Black~Will Smith~1997
+Skyfall~Adele~2012
+Everything Is Awesome~Tegan and Sara~2014
+Peaches~Jack Black~2023
+Moon River~Audrey Hepburn~1961
+The Sound of Silence~Simon & Garfunkel~1964
+Mrs. Robinson~Simon & Garfunkel~1968
+Raindrops Keep Fallin' on My Head~B.J. Thomas~1969
+You're the One That I Want~John Travolta & Olivia Newton-John~1978
+Fame~Irene Cara~1980
+Flashdance... What a Feeling~Irene Cara~1983
+Footloose~Kenny Loggins~1984
+Ghostbusters~Ray Parker Jr.~1984
+The Power of Love~Huey Lewis and the News~1985
+Don't You (Forget About Me)~Simple Minds~1985
+Take My Breath Away~Berlin~1986
+(I've Had) The Time of My Life~Bill Medley & Jennifer Warnes~1987
+I'll Be There for You~The Rembrandts~1995
+My Heart Will Go On~Céline Dion~1997
+I Don't Want to Miss a Thing~Aerosmith~1998
+Let It Go~Idina Menzel~2013
+See You Again~Wiz Khalifa ft. Charlie Puth~2015
+Can't Stop the Feeling!~Justin Timberlake~2016
+City of Stars~Ryan Gosling & Emma Stone~2016
+This Is Me~Keala Settle~2017
+We Don't Talk About Bruno~Reparto de Encanto~2021
+What Was I Made For?~Billie Eilish~2023
+#Navidad
+White Christmas~Bing Crosby~1942
+Jingle Bell Rock~Bobby Helms~1957
+Blue Christmas~Elvis Presley~1957
+Rockin' Around the Christmas Tree~Brenda Lee~1958
+It's the Most Wonderful Time of the Year~Andy Williams~1963
+Feliz Navidad~José Feliciano~1970
+Happy Xmas (War Is Over)~John Lennon~1971
+Merry Xmas Everybody~Slade~1973
+I Wish It Could Be Christmas Everyday~Wizzard~1973
+Step into Christmas~Elton John~1973
+Wonderful Christmastime~Paul McCartney~1979
+Last Christmas~Wham!~1984
+Do They Know It's Christmas?~Band Aid~1984
+Merry Christmas Everyone~Shakin' Stevens~1985
+Fairytale of New York~The Pogues ft. Kirsty MacColl~1987
+All I Want for Christmas Is You~Mariah Carey~1994
+Christmas Lights~Coldplay~2010
+Mistletoe~Justin Bieber~2011
+Underneath the Tree~Kelly Clarkson~2013
+Santa Tell Me~Ariana Grande~2014`;
 const ALL=[],CATS=[];RAW.trim().split("\n").forEach(l=>{if(l[0]=="#")return CATS.push(l.slice(1));const [t,a,y]=l.split("~");ALL.push({t,a,y:+y,c:CATS.length-1})});
-const KEY="anio-v1",app=document.getElementById("app");let S=null;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const LOOK=[["🎤","#ffd60a"],["🇪🇸","#ff7a1a"],["☀️","#21e6c1"],["💃","#ff2e88"],["🎸","#ff5a5a"],["🙈","#c58bff"],["🎬","#5bc0ff"],["🎄","#4ade80"]];
+const TC=["#ff2e88","#21e6c1","#ffd60a","#ff7a1a","#5bc0ff","#c58bff"];
+const KEY="anio-v2",CFG="anio-cfg",app=document.getElementById("app");let S=null;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const save=()=>write(KEY,S);
+const C={n:2,names:[],goal:10,mode:"o",dur:30,start:"rand",cats:[0,1,2],...read(CFG)};
+const saveC=()=>write(CFG,C);
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(t,o={},...k){const e=document.createElement(t);Object.assign(e,o);e.append(...k);return e}
-const btn=(t,f,c="")=>el("button",{textContent:t,onclick:f,className:c});
-const box=(...k)=>el("div",{className:"box"},...k),p=t=>el("p",{textContent:t}),h=t=>el("h2",{textContent:t});
+const btn=(t,f,c="")=>el("button",{type:"button",textContent:t,onclick:f,className:c});
+const div=(c,...k)=>el("div",{className:c},...k),p=(t,c="")=>el("p",{textContent:t,className:c}),h=(t,n="h2")=>el(n,{textContent:t});
+const tint=(e,c)=>{e.style.setProperty("--c",c);return e};
 const show=(...k)=>{app.replaceChildren(...k);scrollTo(0,0)};
-const card=s=>el("div",{className:"card"},el("b",{textContent:s.y}),el("small",{},el("strong",{textContent:s.t}),el("br"),s.a));
-function home(){
- const sel=(o,v)=>{const s=el("select");o.forEach(([a,b])=>s.append(el("option",{value:a,textContent:b})));s.value=v;return s};
- const n=sel([2,3,4,5,6].map(i=>[i,i+" jugadores o equipos"]),2),names=box();
- const draw=()=>{const old=[...names.children].map(i=>i.value);names.replaceChildren(...Array.from({length:+n.value},(_,i)=>el("input",{value:old[i]||"Equipo "+(i+1),maxLength:18})))};n.onchange=draw;draw();
- const goal=sel([[7,"7 cartas (rápida)"],[10,"10 cartas (normal)"],[15,"15 cartas"]],10);
- const mode=sel([["o","Original: solo colocar el año"],["p","Pro: además, título y artista"],["e","Experto: título, artista y año exacto"]],"o");
- const cats=CATS.map((c,i)=>{const x=el("input",{type:"checkbox",checked:true});return [x,el("label",{className:"c"},x,c+" ("+ALL.filter(s=>s.c==i).length+")")]});
- const prev=load();
- show(el("h1",{textContent:"🎶 Adivina el año"}),p(ALL.length+" canciones. Escucha, colócala en tu línea del tiempo y roba a los rivales."),
- ...(prev&&!prev.win?[btn("▶️ Continuar partida",()=>{S=prev;turn()},"ok")]:[]),
- spotifyBox(),box(el("label",{},"Jugadores",n),names),box(el("label",{},"Para ganar",goal),el("label",{},"Modo",mode)),box(h("Categorías"),...cats.map(c=>c[1])),
- btn("Empezar partida nueva",()=>{
-  const deck=mix(ALL.filter(s=>cats[s.c][0].checked));if(deck.length<40)return alert("Elige más categorías (mínimo 40 canciones).");
-  S={deck,goal:+goal.value,mode:mode.value,turn:0,win:null,teams:[...names.children].map((i,k)=>({n:i.value.trim()||"Equipo "+(k+1),k:2,line:[deck.pop()]}))};next()}),
- box(h("Reglas"),p("Cada equipo empieza con una carta y 2 fichas (máximo 5)."),p("Gasta 1 ficha para cambiar de canción, o para robar: marcas otro hueco antes de revelar. Si el turno falla y tú aciertas, la carta es tuya."),p("Gasta 3 fichas para llevarte una carta sin adivinar."),p("Si en modo Original aciertas título y artista, ganas 1 ficha.")));
-}
-function draw(){if(!S.deck.length){const used=new Set(S.teams.flatMap(t=>t.line.map(s=>s.t+s.a)));S.deck=mix(ALL.filter(s=>!used.has(s.t+s.a)))}return S.deck.pop()}
-function next(){S.song=draw();S.pick=null;S.steals={};save();turn()}
-const scores=()=>box(...S.teams.map(t=>el("div",{className:"sc"},el("span",{textContent:t.n}),el("b",{textContent:"🎴 "+t.line.length+"/"+S.goal+"  🪙 "+t.k}))));
-const home_=()=>btn("🏠 Menú (la partida se guarda)",home,"sec");
-function timeline(t,onSlot,taken={}){const k=[],L=t.line;for(let i=0;i<=L.length;i++){
- const txt=L.length==0?"Aquí":i==0?"Antes de "+L[0].y:i==L.length?"Después de "+L[i-1].y:"Entre "+L[i-1].y+" y "+L[i].y;
- const b=btn(taken[i]?txt+" · "+taken[i]:"➕ "+txt,()=>onSlot(i),"slot");b.disabled=!!taken[i];k.push(b);if(i<L.length)k.push(card(L[i]))}return box(...k)}
+const card=s=>tint(div("card",el("b",{textContent:s.y}),el("span",{},el("strong",{textContent:s.t}),el("br"),s.a)),LOOK[s.c]?.[1]||"#ff2e88");
+function seg(opts,val,set){const d=div("seg");const paint=v=>d.replaceChildren(...opts.map(([k,t])=>btn(t,()=>{set(k);saveC();paint(k)},k===v?"on":"")));paint(val);return d}
 const SPK="anio-sp",REDIR=location.origin+location.pathname;
 const sp=()=>{try{return JSON.parse(localStorage.getItem(SPK))||{}}catch(e){return {}}};
 const spSet=o=>localStorage.setItem(SPK,JSON.stringify({...sp(),...o}));
@@ -610,62 +649,118 @@ async function api(path,opt={}){if(!sp().rt)throw Error("Conecta Spotify desde e
 const norm=x=>x.normalize("NFD").replace(/[^a-z0-9 ]/gi,"").toLowerCase();
 async function find(s){const main=s.a.split(/ ft\. | & | y |, /)[0];
  for(const q of ["track:"+s.t+" artist:"+main,s.t+" "+main]){const j=await api("/search?"+new URLSearchParams({q,type:"track",limit:10}));
-  const hit=j.tracks.items.find(x=>x.artists.some(a=>norm(a.name).includes(norm(main))||norm(main).includes(norm(a.name))));if(hit)return hit.uri}
+  const hit=j.tracks.items.find(x=>x.artists.some(a=>norm(a.name).includes(norm(main))||norm(main).includes(norm(a.name))));if(hit)return hit}
  throw Error("No está en Spotify: cambia de canción.")}
-async function play(){const d=(await api("/me/player/devices")).devices;const dev=d.find(x=>x.id==sp().dev)||d.find(x=>x.is_active)||d[0];
- if(!dev)throw Error("Abre la app de Spotify, dale a reproducir un segundo y vuelve aquí.");
- const uri=await find(S.song);await api("/me/player/play?device_id="+dev.id,{method:"PUT",body:JSON.stringify({uris:[uri]})})}
-const pause=()=>api("/me/player/pause",{method:"PUT"}).catch(()=>{});
-let lock=null;const awake=async()=>{try{lock=await navigator.wakeLock.request("screen")}catch(e){}};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function player(){const msg=el("p",{}),b=btn("▶️ Reproducir",async()=>{b.disabled=true;awake();msg.textContent="";
-  for(const n of [3,2,1]){b.textContent="📱⬇️ Boca abajo… "+n;await sleep(1000)}
-  try{await play();b.textContent="🔁 Repetir"}catch(e){msg.textContent="⚠️ "+e.message;b.textContent="▶️ Reintentar"}b.disabled=false},"sp");
- return el("div",{},b,btn("⏸️ Pausa",pause,"sec"),msg)}
+/* ---------- reproducción ---------- */
+let timer=null,tick=null,seq=0,sounding=false,ui=null,lock=null;
+const awake=async()=>{try{lock=await navigator.wakeLock.request("screen")}catch(e){}};
+function paint(){if(!ui||!ui.v.isConnected)return;ui.v.classList.toggle("playing",sounding);ui.ic.textContent=sounding?"❚❚":"▶";ui.v.setAttribute("aria-label",sounding?"Parar":"Escuchar");if(!sounding)ui.v.style.setProperty("--p",0)}
+function halt(){clearTimeout(timer);clearInterval(tick);seq++;const was=sounding;sounding=false;paint();if(was&&sp().rt)api("/me/player/pause",{method:"PUT"}).catch(()=>{})}
+function position(ms){const clip=(C.dur||60)*1000,max=Math.max(0,ms-clip-8000);
+ if(C.start=="begin")return 0;if(C.start=="mid")return Math.min(max,Math.round(ms*.3));return Math.round(Math.random()*Math.min(max,ms*.65))}
+async function play(other){
+ halt();const my=++seq,song=S.song;ui.msg.textContent="Buscando la canción…";awake();
+ try{const d=(await api("/me/player/devices")).devices;const dev=d.find(x=>x.id==sp().dev)||d.find(x=>x.is_active)||d[0];
+  if(!dev)throw Error("Abre la app de Spotify, dale a reproducir un segundo y vuelve aquí.");
+  const hit=await find(song);
+  if(other||S.pos==null||S.posFor!=C.start){S.pos=position(hit.duration_ms||180000);S.posFor=C.start;save()}
+  if(my!=seq)return;
+  await api("/me/player/play?device_id="+dev.id,{method:"PUT",body:JSON.stringify({uris:[hit.uri],position_ms:S.pos})});
+  if(my!=seq){api("/me/player/pause",{method:"PUT"}).catch(()=>{});return}
+  sounding=true;ui.msg.textContent="";ui.other.disabled=false;paint();
+  if(C.dur){const t0=Date.now(),ms=C.dur*1000;timer=setTimeout(halt,ms);tick=setInterval(()=>ui.v.style.setProperty("--p",Math.min(100,(Date.now()-t0)/ms*100)),200)}
+ }catch(e){if(my==seq)ui.msg.textContent=e.message}
+}
+function player(){
+ const ic=el("span",{className:"lbl",textContent:"▶"}),v=el("button",{type:"button",className:"vinyl",onclick:()=>sounding?halt():play(false)},el("span",{className:"disc"}),ic);
+ const msg=p("","msg"),other=btn("🔀 Otro trozo",()=>{C.start="rand";saveC();play(true)},"link");
+ ui={v,ic,msg,other};setTimeout(paint);
+ const opts=el("details",{},el("summary",{textContent:"Duración y punto de inicio"}),sampleControls());
+ return div("deck",v,msg,other,opts)
+}
+function sampleControls(){return div("",p("Cuánto suena","soft"),seg([[15,"15 s"],[30,"30 s"],[60,"1 min"],[0,"Sin parar"]],C.dur,k=>{halt();C.dur=k}),p("Desde dónde","soft"),seg([["begin","Principio"],["rand","Al azar"],["mid","Estribillo aprox."]],C.start,k=>{halt();C.start=k}))}
+/* ---------- portada ---------- */
+function home(){
+ halt();
+ const prev=read(KEY),names=div(""),count=div("");
+ const drawNames=()=>names.replaceChildren(...Array.from({length:C.n},(_,i)=>tint(el("input",{type:"text",maxLength:18,value:C.names[i]||"Equipo "+(i+1),ariaLabel:"Nombre del equipo "+(i+1),oninput:e=>{C.names[i]=e.target.value;saveC()}}),TC[i])));
+ count.append(seg([2,3,4,5,6].map(i=>[i,String(i)]),C.n,k=>{C.n=k;drawNames()}));drawNames();
+ const tiles=div("tiles"),total=p("","soft");
+ const go=btn("¡A jugar!",()=>{
+  const deck=mix(ALL.filter(s=>C.cats.includes(s.c)));
+  S={deck,goal:C.goal,mode:C.mode,turn:0,win:null,teams:Array.from({length:C.n},(_,k)=>({n:(C.names[k]||"").trim()||"Equipo "+(k+1),k:2,line:[deck.pop()]}))};next()},"big");
+ const drawTiles=()=>{tiles.replaceChildren(...CATS.map((c,i)=>{const on=C.cats.includes(i);
+   const b=el("button",{type:"button",className:"tile"+(on?" on":""),ariaPressed:on,onclick:()=>{C.cats=on?C.cats.filter(x=>x!=i):[...C.cats,i];saveC();drawTiles()}},el("i",{textContent:LOOK[i][0]}),c,el("small",{textContent:ALL.filter(s=>s.c==i).length+" canciones"}));return tint(b,LOOK[i][1])}));
+  const n=ALL.filter(s=>C.cats.includes(s.c)).length;total.textContent=n+" canciones en el mazo";go.disabled=n<20};drawTiles();
+ const linked=!!sp().rt;
+ show(h("Adivina el año","h1"),p("Suena un temazo. ¿Sabrías decir de cuándo es?"),
+  ...(prev&&prev.win==null?[btn("Seguir la partida",()=>{S=prev;turn()},"mid")]:[]),
+  ...(linked?[]:[spotifyBox()]),
+  h("¿Qué suena hoy?","h3"),tiles,total,
+  h("¿Cuántos equipos?","h3"),count,names,
+  h("Cartas para ganar","h3"),seg([[7,"7 · exprés"],[10,"10 · normal"],[15,"15 · maratón"]],C.goal,k=>C.goal=k),
+  h("Dificultad","h3"),seg([["o","Original"],["p","Pro"],["e","Experto"]],C.mode,k=>C.mode=k),
+  p("Original: colocar el año. Pro: además, título y artista. Experto: título, artista y año exacto.","soft"),
+  h("La muestra","h3"),sampleControls(),
+  el("details",{},el("summary",{textContent:"Cómo se juega"}),p("Cada equipo empieza con una carta y 2 fichas (máximo 5). Escuchad y colocad la canción en vuestra línea del tiempo."),p("Con 1 ficha cambiáis de canción, o robáis: marcáis otro hueco antes de revelar. Si el equipo del turno falla y acertáis, la carta es vuestra."),p("Con 3 fichas os lleváis la carta sin adivinar. En Original, decir título y artista da 1 ficha.")),
+  ...(linked?[el("details",{},el("summary",{textContent:"Spotify conectado · elegir altavoz"}),spotifyBox())]:[]),
+  div("dock",go));
+}
 function spotifyBox(){const c=sp();
- if(c.rt){const sel=el("select",{onchange:()=>spSet({dev:sel.value})}),msg=el("p",{textContent:"✅ Spotify conectado"});
-  const list=()=>api("/me/player/devices").then(j=>{sel.replaceChildren(el("option",{value:"",textContent:"Dispositivo activo (automático)"}),...j.devices.map(d=>el("option",{value:d.id,textContent:d.name})));sel.value=c.dev||"";if(!sel.value)sel.value=""}).catch(e=>msg.textContent="⚠️ "+e.message);list();
-  return box(msg,el("label",{},"Suena en",sel),btn("Actualizar dispositivos",list,"sec"),btn("Desconectar",()=>{localStorage.removeItem(SPK);home()},"sec"))}
- const id=el("input",{placeholder:"Pega aquí el Client ID",value:c.id||""});
- return box(h("Conecta Spotify (solo una vez)"),p("Redirect URI para tu app de Spotify: "+REDIR),id,btn("Conectar",()=>{if(id.value.trim().length<20)return alert("Falta el Client ID");login(id.value.trim())},"ok"))}
-async function boot(){const q=new URLSearchParams(location.search);if(q.has("code")&&q.get("state")==sp().st){try{await token({grant_type:"authorization_code",code:q.get("code"),redirect_uri:REDIR,code_verifier:sp().v})}catch(e){alert("No se ha podido conectar con Spotify.")}history.replaceState(null,"",REDIR)}home()}
+ if(c.rt){const sel=el("select",{ariaLabel:"Dónde suena",onchange:()=>spSet({dev:sel.value})}),msg=p("","msg");
+  const list=()=>api("/me/player/devices").then(j=>{sel.replaceChildren(el("option",{value:"",textContent:"El dispositivo activo"}),...j.devices.map(d=>el("option",{value:d.id,textContent:d.name})));sel.value=sp().dev||"";if(sel.selectedIndex<0)sel.value="";msg.textContent=""}).catch(e=>msg.textContent=e.message);list();
+  return div("",sel,msg,btn("Actualizar la lista",list),btn("Desconectar Spotify",()=>{localStorage.removeItem(SPK);home()},"link"))}
+ const id=el("input",{type:"text",placeholder:"Pega aquí el Client ID",value:c.id||""});
+ return div("",h("Conecta tu Spotify","h3"),p("Solo una vez. En tu app de Spotify, la Redirect URI es "+REDIR,"soft"),id,btn("Conectar Spotify",()=>{if(id.value.trim().length<20)return alert("Falta el Client ID");login(id.value.trim())},"mid"))}
+/* ---------- partida ---------- */
+function draw(){if(!S.deck.length){const used=new Set(S.teams.flatMap(t=>t.line.map(s=>s.t+s.a)));S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!used.has(s.t+s.a)));if(!S.deck.length)S.deck=mix(ALL.filter(s=>!used.has(s.t+s.a)))}return S.deck.pop()}
+function next(){halt();S.song=draw();S.pos=null;S.pick=null;S.steals={};save();turn()}
+const scores=()=>div("scores",...S.teams.map((t,k)=>tint(el("span",{className:"chip"+(k==S.turn?" now":""),textContent:t.n+"  🎵"+t.line.length+"/"+S.goal+"  🪙"+t.k}),TC[k])));
+const exit=()=>btn("Salir al menú (la partida se guarda)",home,"link");
+const banner=(k,title,sub)=>tint(div("banner",h(title),p(sub)),TC[k]);
+function timeline(t,onSlot,taken={}){const k=[],L=t.line;for(let i=0;i<=L.length;i++){
+ const txt=i==0?"Antes de "+L[0].y:i==L.length?"Después de "+L[i-1].y:"Entre "+L[i-1].y+" y "+L[i].y;
+ const b=btn(taken[i]?txt+": "+taken[i]:txt,()=>onSlot(i),"gap");b.disabled=!!taken[i];k.push(b);if(i<L.length)k.push(card(L[i]))}return div("",...k)}
 function turn(){
  if(S.win!=null)return end();if(S.pick!=null)return steal();
  const t=S.teams[S.turn];
- const skip=btn("⏭️ Cambiar canción (1 🪙)",()=>{t.k--;next()},"sec");skip.disabled=t.k<1;
- const buy=btn("🛒 Comprar esta carta (3 🪙)",()=>{t.k-=3;give(t,S.song);const s=S.song;show(h("Carta comprada"),card(s),btn("Siguiente",pass))},"sec");buy.disabled=t.k<3;
- show(h("Turno de "+t.n),box(p("🎧 Pulsa, pon el móvil boca abajo y escucha."),player()),p("¿Dónde va?"),timeline(t,i=>{S.pick=i;save();steal()}),skip,buy,scores(),home_());
+ const skip=btn("⏭️ Otra canción · 1 🪙",()=>{t.k--;next()});skip.disabled=t.k<1;
+ const buy=btn("🛒 Comprarla · 3 🪙",()=>{halt();const s=S.song;t.k-=3;give(t,s);show(h("¡Carta comprada!"),card(s),scores(),btn("Siguiente turno",pass,"big"))});buy.disabled=t.k<3;
+ show(scores(),banner(S.turn,"Turno de "+t.n,"Móvil boca abajo y a escuchar"),player(),h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;save();steal()}),div("row",skip,buy),div("row",exit()));
 }
 function steal(){
  const t=S.teams[S.turn],taken={[S.pick]:t.n};for(const [k,i] of Object.entries(S.steals))taken[i]="roba "+S.teams[k].n;
  const who=S.teams.map((x,k)=>({x,k})).filter(o=>o.k!=S.turn&&!(o.k in S.steals)&&o.x.k>0);
- show(h("¿Alguien roba? 🏴‍☠️"),p(t.n+" ya ha colocado. Robar cuesta 1 🪙."),
- ...who.map(({x,k})=>btn("Roba "+x.n+" ("+x.k+" 🪙)",()=>show(h(x.n+": elige hueco"),p("En la línea de "+t.n),timeline(t,i=>{x.k--;S.steals[k]=i;save();steal()},taken),btn("Cancelar",steal,"sec")),"no")),
- btn("✨ Revelar",reveal),box(player()),btn("↩️ Cambiar mi hueco",()=>{if(Object.keys(S.steals).length)return alert("Ya han robado: no se puede cambiar.");S.pick=null;save();turn()},"sec"),home_());
+ show(scores(),h("¿Alguien roba? 🏴‍☠️"),p(t.n+" ya ha elegido. Robar cuesta 1 🪙."),
+  ...who.map(({x,k})=>tint(btn("Roba "+x.n,()=>show(banner(k,x.n+", elegid hueco","En la línea de "+t.n),timeline(t,i=>{x.k--;S.steals[k]=i;save();steal()},taken),btn("No robar",steal)),"banner"),TC[k])),
+  player(),
+  div("row",btn("Cambiar mi hueco",()=>{if(Object.keys(S.steals).length)return alert("Ya han robado: no se puede cambiar.");S.pick=null;save();turn()},"link"),exit()),
+  div("dock",btn("Revelar",reveal,"big")));
 }
 const fits=(L,i,y)=>(i==0||L[i-1].y<=y)&&(i==L.length||y<=L[i].y);
-function give(t,s){t.line.push(s);t.line.sort((a,b)=>a.y-b.y);if(t.line.length>=S.goal)S.win=S.teams.indexOf(t);S.pick=null;S.song=null;S.turnDone=true;save()}
+function give(t,s){t.line.push(s);t.line.sort((a,b)=>a.y-b.y);if(t.line.length>=S.goal)S.win=S.teams.indexOf(t);S.pick=null;S.song=null;save()}
 function reveal(){
- pause();
- const t=S.teams[S.turn],s=S.song,named=el("input",{type:"checkbox"}),exact=el("input",{type:"checkbox"});
- const yb=el("div",{className:"year",textContent:s.y});
- const fix=btn("✏️ Corregir año",()=>{const v=+prompt("Año correcto",s.y);if(v>1900&&v<2030){s.y=v;yb.textContent=v;save()}},"sec");
- const opts=[];
- if(S.mode=="o")opts.push(el("label",{className:"c"},named,t.n+" ha dicho título y artista (+1 🪙)"));
- else opts.push(el("label",{className:"c"},named,"Ha acertado título y artista"));
- if(S.mode=="e")opts.push(el("label",{className:"c"},exact,"Ha dicho el año exacto"));
- show(yb,h(s.t),p(s.a),box(...opts),btn("Puntuar",()=>{
-  let ok=fits(t.line,S.pick,s.y);if(S.mode!="o")ok=ok&&named.checked;if(S.mode=="e")ok=ok&&exact.checked;
-  let msg;
-  if(ok){msg="✅ ¡Carta para "+t.n+"!";give(t,s)}
-  else{const w=Object.entries(S.steals).find(([k,i])=>fits(t.line,i,s.y));
-   if(w){const x=S.teams[w[0]];msg="🏴‍☠️ ¡"+x.n+" roba la carta!";give(x,s)}else{msg="❌ Nadie se la lleva";S.pick=null;S.song=null;save()}}
-  if(S.mode=="o"&&named.checked)t.k=Math.min(5,t.k+1);
-  save();show(el("h1",{textContent:msg}),card(s),scores(),btn("Siguiente turno",pass))
- }),fix);
+ halt();
+ const t=S.teams[S.turn],s=S.song,said={};
+ const toggle=(k,text)=>{const b=btn("⬜ "+text,()=>{said[k]=!said[k];b.classList.toggle("on",said[k]);b.textContent=(said[k]?"✅ ":"⬜ ")+text;b.ariaPressed=said[k]},"toggle");b.ariaPressed=false;return b};
+ const yb=div("year");yb.textContent=s.y;
+ const opts=[toggle("name",S.mode=="o"?t.n+" ha dicho título y artista (+1 🪙)":"Han acertado título y artista")];
+ if(S.mode=="e")opts.push(toggle("exact","Han dicho el año exacto"));
+ show(div("ticket",yb,h(s.t),p(s.a)),...opts,
+  div("row",btn("El año está mal",()=>{const v=+prompt("Año correcto",s.y);if(v>1900&&v<2030){s.y=v;yb.textContent=v;save()}},"link")),
+  div("dock",btn("Puntuar",()=>{
+   let ok=fits(t.line,S.pick,s.y);if(S.mode!="o")ok=ok&&said.name;if(S.mode=="e")ok=ok&&said.exact;
+   let msg,sub,won=false;
+   if(ok){msg="¡Temazo!";sub="La carta es para "+t.n;won=true;give(t,s)}
+   else{const w=Object.entries(S.steals).find(([k,i])=>fits(t.line,i,s.y));
+    if(w){const x=S.teams[w[0]];msg="¡Robada!";sub=x.n+" se lleva la carta";won=true;give(x,s)}else{msg="¡Uy, casi!";sub="Nadie se la lleva";S.pick=null;S.song=null}}
+   if(S.mode=="o"&&said.name)t.k=Math.min(5,t.k+1);
+   save();show(h(msg,"h1"),p(sub),card(s),scores(),btn("Siguiente turno",pass,"big"));if(won)party()
+  },"big")));
 }
-function pass(){if(S.win!=null){save();return end()}S.turn=(S.turn+1)%S.teams.length;next()}
-function end(){show(el("h1",{textContent:"🏆 ¡Gana "+S.teams[S.win].n+"!"}),timelineView(S.teams[S.win]),scores(),btn("Nueva partida",()=>{try{localStorage.removeItem(KEY)}catch(e){}home()}))}
-const timelineView=t=>box(...t.line.map(card));
+function party(){for(let i=0;i<60;i++){const c=el("i",{className:"confetti"});c.style.left=Math.random()*100+"vw";c.style.background=TC[i%6];c.style.animationDelay=Math.random()*.7+"s";document.body.append(c);setTimeout(()=>c.remove(),3600)}}
+function pass(){if(S.win!=null)return end();S.turn=(S.turn+1)%S.teams.length;next()}
+function end(){const t=S.teams[S.win];show(h("¡Gana "+t.n+"!","h1"),p("🏆 Su banda sonora de la victoria:"),div("",...t.line.map(card)),scores(),btn("Otra partida",()=>{try{localStorage.removeItem(KEY)}catch(e){}home()},"big"));party()}
+async function boot(){const q=new URLSearchParams(location.search);if(q.has("code")&&q.get("state")==sp().st){try{await token({grant_type:"authorization_code",code:q.get("code"),redirect_uri:REDIR,code_verifier:sp().v})}catch(e){alert("No se ha podido conectar con Spotify.")}history.replaceState(null,"",REDIR)}home()}
 boot();
 </script></body></html>
