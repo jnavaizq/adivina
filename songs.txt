@@ -151,6 +151,34 @@ drivers license~Olivia Rodrigo~2021
 As It Was~Harry Styles~2022
 Flowers~Miley Cyrus~2023
 Espresso~Sabrina Carpenter~2024
+Die With a Smile~Lady Gaga & Bruno Mars~2024
+APT.~ROSÉ & Bruno Mars~2024
+Birds of a Feather~Billie Eilish~2024
+Please Please Please~Sabrina Carpenter~2024
+Taste~Sabrina Carpenter~2024
+A Bar Song (Tipsy)~Shaboozey~2024
+Good Luck, Babe!~Chappell Roan~2024
+Stargazing~Myles Smith~2024
+That's So True~Gracie Abrams~2024
+Messy~Lola Young~2024
+Texas Hold 'Em~Beyoncé~2024
+we can't be friends~Ariana Grande~2024
+Greedy~Tate McRae~2023
+Abracadabra~Lady Gaga~2025
+Manchild~Sabrina Carpenter~2025
+Ordinary~Alex Warren~2025
+Anxiety~Doechii~2025
+Daisies~Justin Bieber~2025
+Man I Need~Olivia Dean~2025
+So Easy (To Fall in Love)~Olivia Dean~2025
+The Fate of Ophelia~Taylor Swift~2025
+Opalite~Taylor Swift~2025
+I Just Might~Bruno Mars~2026
+Aperture~Harry Styles~2026
+SWIM~BTS~2026
+Drop Dead~Olivia Rodrigo~2026
+Risk It All~Bruno Mars~2026
+hate that i made you love me~Ariana Grande~2026
 #En español
 Groenlandia~Zombies~1980
 Perlas ensangrentadas~Alaska y Dinarama~1983
@@ -291,6 +319,13 @@ Vivir así es morir de amor~Camilo Sesto~1978
 Procuro olvidarte~Hernaldo Zúñiga~1980
 Cómo pudiste hacerme esto a mí~Alaska y Dinarama~1984
 Resistiré~Dúo Dinámico~1988
+Gran Vía~Quevedo & Aitana~2024
+Me has invitado a bailar~Dani Fernández~2024
+Superestrella~Aitana~2025
+6 de febrero~Aitana~2025
+La Perla~Rosalía~2025
+Berghain~Rosalía~2025
+Esa diva~Melody~2025
 #Hits del verano
 Under the Boardwalk~The Drifters~1964
 Vamos a la playa~Righeira~1983
@@ -340,6 +375,12 @@ Pepas~Farruko~2021
 Me porto bonito~Bad Bunny & Chencho Corleone~2022
 Quevedo: Bzrp Music Sessions #52~Bizarrap & Quevedo~2022
 Provenza~Karol G~2022
+Si antes te hubiera conocido~Karol G~2024
+La Plena~W Sound ft. Beéle~2025
+La Graciosa~Quevedo & Elvis Crespo~2026
+Al golpito~Quevedo & Nueva Línea~2026
+Dai Dai~Shakira & Burna Boy~2026
+Pa ti toa~Ana Mena & Lola Índigo~2026
 #Fiesta latina
 El bodeguero~Nat King Cole~1958
 Devórame otra vez~Lalo Rodríguez~1988
@@ -391,6 +432,14 @@ Con altura~Rosalía & J Balvin~2019
 Tusa~Karol G & Nicki Minaj~2019
 Todo de ti~Rauw Alejandro~2021
 Shakira: Bzrp Music Sessions #53~Bizarrap & Shakira~2023
+Soltera~Shakira~2024
+La Falda~Myke Towers~2024
+DtMF~Bad Bunny~2025
+Baile inolvidable~Bad Bunny~2025
+NUEVAYoL~Bad Bunny~2025
+Tu vas sin (Fav)~Rels B~2025
+Dardos~Romeo Santos & Prince Royce~2025
+Bby Wow~Karol G~2026
 #Rock
 You Really Got Me~The Kinks~1964
 Paint It Black~The Rolling Stones~1966
@@ -463,6 +512,9 @@ Boulevard of Broken Dreams~Green Day~2004
 Use Somebody~Kings of Leon~2008
 Sex on Fire~Kings of Leon~2008
 Believer~Imagine Dragons~2017
+The Emptiness Machine~Linkin Park~2024
+feelslikeimfallinginlove~Coldplay~2024
+Too Sweet~Hozier~2024
 #Guilty pleasures
 Born to Be Alive~Patrick Hernandez~1979
 Hot Stuff~Donna Summer~1979
@@ -552,6 +604,10 @@ City of Stars~Ryan Gosling & Emma Stone~2016
 This Is Me~Keala Settle~2017
 We Don't Talk About Bruno~Reparto de Encanto~2021
 What Was I Made For?~Billie Eilish~2023
+Golden~HUNTR/X~2025
+Soda Pop~Saja Boys~2025
+Your Idol~Saja Boys~2025
+I Knew It, I Knew You~Taylor Swift~2026
 #Navidad
 White Christmas~Bing Crosby~1942
 Jingle Bell Rock~Bobby Helms~1957

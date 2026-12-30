@@ -42,8 +42,12 @@ details{margin:14px 0;background:#ffffff14;border-radius:14px;padding:10px 14px}
 .ticket .year{font:400 76px/1 Bungee,sans-serif;color:var(--pink)}
 .toggle{background:#ffffff14;border:3px solid #ffffff55;text-align:left}.toggle.on{background:var(--mint);border-color:var(--mint);color:var(--ink)}
 .msg{color:var(--sun);font-weight:900;min-height:1.4em}
+.cd{text-align:center}
+.count{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;animation:pop 1s ease-out}
+.count b{font:400 56px Bungee,Impact,sans-serif;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--ink);box-shadow:0 0 0 8px #ffffff22}
+.count span{font-size:40px}@keyframes pop{0%{transform:scale(1.5) rotate(-12deg);opacity:0}25%{transform:scale(1);opacity:1}}
 .confetti{position:fixed;top:-12px;width:9px;height:15px;pointer-events:none;animation:fall 2.6s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-@media (prefers-reduced-motion:reduce){.vinyl.playing .disc,.confetti{animation:none}.confetti{display:none}}
+@media (prefers-reduced-motion:reduce){.vinyl.playing .disc,.confetti,.count{animation:none}.confetti{display:none}}
 </style></head><body><main id="app"></main><script>
 const RAW=`#Original
 Tutti Frutti~Little Richard~1955
@@ -198,6 +202,34 @@ drivers license~Olivia Rodrigo~2021
 As It Was~Harry Styles~2022
 Flowers~Miley Cyrus~2023
 Espresso~Sabrina Carpenter~2024
+Die With a Smile~Lady Gaga & Bruno Mars~2024
+APT.~ROSÉ & Bruno Mars~2024
+Birds of a Feather~Billie Eilish~2024
+Please Please Please~Sabrina Carpenter~2024
+Taste~Sabrina Carpenter~2024
+A Bar Song (Tipsy)~Shaboozey~2024
+Good Luck, Babe!~Chappell Roan~2024
+Stargazing~Myles Smith~2024
+That's So True~Gracie Abrams~2024
+Messy~Lola Young~2024
+Texas Hold 'Em~Beyoncé~2024
+we can't be friends~Ariana Grande~2024
+Greedy~Tate McRae~2023
+Abracadabra~Lady Gaga~2025
+Manchild~Sabrina Carpenter~2025
+Ordinary~Alex Warren~2025
+Anxiety~Doechii~2025
+Daisies~Justin Bieber~2025
+Man I Need~Olivia Dean~2025
+So Easy (To Fall in Love)~Olivia Dean~2025
+The Fate of Ophelia~Taylor Swift~2025
+Opalite~Taylor Swift~2025
+I Just Might~Bruno Mars~2026
+Aperture~Harry Styles~2026
+SWIM~BTS~2026
+Drop Dead~Olivia Rodrigo~2026
+Risk It All~Bruno Mars~2026
+hate that i made you love me~Ariana Grande~2026
 #En español
 Groenlandia~Zombies~1980
 Perlas ensangrentadas~Alaska y Dinarama~1983
@@ -333,6 +365,13 @@ Amante bandido~Miguel Bosé~1984
 Vivir así es morir de amor~Camilo Sesto~1978
 Cómo pudiste hacerme esto a mí~Alaska y Dinarama~1984
 Resistiré~Dúo Dinámico~1988
+Gran Vía~Quevedo & Aitana~2024
+Me has invitado a bailar~Dani Fernández~2024
+Superestrella~Aitana~2025
+6 de febrero~Aitana~2025
+La Perla~Rosalía~2025
+Berghain~Rosalía~2025
+Esa diva~Melody~2025
 #Hits del verano
 Under the Boardwalk~The Drifters~1964
 Vamos a la playa~Righeira~1983
@@ -382,6 +421,12 @@ Pepas~Farruko~2021
 Me porto bonito~Bad Bunny & Chencho Corleone~2022
 Quevedo: Bzrp Music Sessions #52~Bizarrap & Quevedo~2022
 Provenza~Karol G~2022
+Si antes te hubiera conocido~Karol G~2024
+La Plena~W Sound ft. Beéle~2025
+La Graciosa~Quevedo & Elvis Crespo~2026
+Al golpito~Quevedo & Nueva Línea~2026
+Dai Dai~Shakira & Burna Boy~2026
+Pa ti toa~Ana Mena & Lola Índigo~2026
 #Fiesta latina
 El bodeguero~Nat King Cole~1958
 Devórame otra vez~Lalo Rodríguez~1988
@@ -433,6 +478,14 @@ Con altura~Rosalía & J Balvin~2019
 Tusa~Karol G & Nicki Minaj~2019
 Todo de ti~Rauw Alejandro~2021
 Shakira: Bzrp Music Sessions #53~Bizarrap & Shakira~2023
+Soltera~Shakira~2024
+La Falda~Myke Towers~2024
+DtMF~Bad Bunny~2025
+Baile inolvidable~Bad Bunny~2025
+NUEVAYoL~Bad Bunny~2025
+Tu vas sin (Fav)~Rels B~2025
+Dardos~Romeo Santos & Prince Royce~2025
+Bby Wow~Karol G~2026
 #Rock
 You Really Got Me~The Kinks~1964
 Paint It Black~The Rolling Stones~1966
@@ -505,6 +558,9 @@ Boulevard of Broken Dreams~Green Day~2004
 Use Somebody~Kings of Leon~2008
 Sex on Fire~Kings of Leon~2008
 Believer~Imagine Dragons~2017
+The Emptiness Machine~Linkin Park~2024
+feelslikeimfallinginlove~Coldplay~2024
+Too Sweet~Hozier~2024
 #Guilty pleasures
 Born to Be Alive~Patrick Hernandez~1979
 Hot Stuff~Donna Summer~1979
@@ -594,6 +650,10 @@ City of Stars~Ryan Gosling & Emma Stone~2016
 This Is Me~Keala Settle~2017
 We Don't Talk About Bruno~Reparto de Encanto~2021
 What Was I Made For?~Billie Eilish~2023
+Golden~HUNTR/X~2025
+Soda Pop~Saja Boys~2025
+Your Idol~Saja Boys~2025
+I Knew It, I Knew You~Taylor Swift~2026
 #Navidad
 White Christmas~Bing Crosby~1942
 Jingle Bell Rock~Bobby Helms~1957
@@ -622,7 +682,7 @@ const KEY="anio-v2",CFG="anio-cfg",app=document.getElementById("app");let S=null
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const save=()=>write(KEY,S);
-const C={n:2,names:[],goal:10,mode:"o",dur:30,start:"rand",cats:[0,1,2],...read(CFG)};
+const C={n:2,names:[],goal:10,mode:"o",dur:30,start:"rand",count:5,cats:[0,1,2],...read(CFG)};
 const saveC=()=>write(CFG,C);
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(t,o={},...k){const e=document.createElement(t);Object.assign(e,o);e.append(...k);return e}
@@ -652,10 +712,31 @@ async function find(s){const main=s.a.split(/ ft\. | & | y |, /)[0];
   const hit=j.tracks.items.find(x=>x.artists.some(a=>norm(a.name).includes(norm(main))||norm(main).includes(norm(a.name))));if(hit)return hit}
  throw Error("No está en Spotify: cambia de canción.")}
 /* ---------- reproducción ---------- */
-let timer=null,tick=null,seq=0,sounding=false,ui=null,lock=null;
+let timer=null,tick=null,seq=0,sounding=false,loading=false,ui=null,lock=null;
+/* cuenta atrás tras la muestra */
+const startCd=()=>{if(S&&S.song&&C.count){S.cdEnd=Date.now()+C.count*1000;save()}};
+function countdown(){
+ const box=document.getElementById("cd");if(!box||!S||!S.song)return;
+ const revealing=box.dataset.reveal=="1",busy=sounding||loading;
+ if(revealing&&C.count&&!busy&&!S.cdEnd)startCd();
+ const left=S.cdEnd?Math.ceil((S.cdEnd-Date.now())/1000):0;
+ let key;
+ if(!C.count)key=revealing?"go":"none";
+ else if(busy)key=revealing?"wait":"none";
+ else if(left>0)key="n"+left;
+ else key=revealing?"go":S.cdEnd?"time":"none";
+ if(box.dataset.k==key)return;box.dataset.k=key;
+ if(key=="go")box.replaceChildren(btn("Revelar",reveal,"big"));
+ else if(key=="wait")box.replaceChildren(p("🎵 Sonando…","msg"),btn("No esperar más",()=>{halt();startCd()},"link"));
+ else if(key=="time")box.replaceChildren(p("⏰ ¡Tiempo!","msg"));
+ else if(key=="none")box.replaceChildren();
+ else box.replaceChildren(tint(div("count",el("b",{textContent:left}),el("span",{textContent:["🎵","🥁","🎸","🎺","🎤"][left%5]})),TC[left%TC.length]));
+}
+setInterval(countdown,100);
+const cdBox=reveal=>{const d=div("cd");d.id="cd";if(reveal)d.dataset.reveal="1";setTimeout(countdown);return d};
 const awake=async()=>{try{lock=await navigator.wakeLock.request("screen")}catch(e){}};
 function paint(){if(!ui||!ui.v.isConnected)return;ui.v.classList.toggle("playing",sounding);ui.ic.textContent=sounding?"❚❚":"▶";ui.v.setAttribute("aria-label",sounding?"Parar":"Escuchar");if(!sounding)ui.v.style.setProperty("--p",0)}
-function halt(){clearTimeout(timer);clearInterval(tick);seq++;const was=sounding;sounding=false;paint();if(was&&sp().rt)api("/me/player/pause",{method:"PUT"}).catch(()=>{})}
+function halt(){clearTimeout(timer);clearInterval(tick);seq++;const was=sounding;sounding=false;loading=false;paint();if(was&&sp().rt)api("/me/player/pause",{method:"PUT"}).catch(()=>{})}
 function position(ms){const clip=(C.dur||60)*1000,max=Math.max(0,ms-clip-8000);
  if(C.start=="begin")return 0;if(C.start=="mid")return Math.min(max,Math.round(ms*.3));return Math.round(Math.random()*Math.min(max,ms*.65))}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -668,7 +749,7 @@ async function jump(dev,uri,pos,my){
   if(ready||i>1)await api("/me/player/seek?position_ms="+pos+"&device_id="+dev,{method:"PUT"}).catch(()=>{})}
  return false}
 async function play(){
- halt();const my=++seq,song=S.song;ui.msg.textContent="Buscando la canción…";awake();
+ halt();const my=++seq,song=S.song;ui.msg.textContent="Buscando la canción…";loading=true;S.cdEnd=null;awake();
  try{const d=(await api("/me/player/devices")).devices;const dev=d.find(x=>x.id==sp().dev)||d.find(x=>x.is_active)||d[0];
   if(!dev)throw Error("Abre la app de Spotify, dale a reproducir un segundo y vuelve aquí.");
   const hit=await find(song);
@@ -676,19 +757,19 @@ async function play(){
   if(my!=seq)return;
   await api("/me/player/play?device_id="+dev.id,{method:"PUT",body:JSON.stringify({uris:[hit.uri],position_ms:S.pos})});
   if(my!=seq){api("/me/player/pause",{method:"PUT"}).catch(()=>{});return}
-  sounding=true;ui.msg.textContent="";paint();
+  sounding=true;loading=false;ui.msg.textContent="";paint();
   if(S.pos>0){const ok=await jump(dev.id,hit.uri,S.pos,my);if(my!=seq)return;if(!ok)ui.msg.textContent="No he podido confirmar el salto: puede sonar desde el principio."}
-  if(C.dur){const t0=Date.now(),ms=C.dur*1000;timer=setTimeout(halt,ms);tick=setInterval(()=>ui.v.style.setProperty("--p",Math.min(100,(Date.now()-t0)/ms*100)),200)}
- }catch(e){if(my==seq)ui.msg.textContent=e.message}
+  if(C.dur){const t0=Date.now(),ms=C.dur*1000;timer=setTimeout(()=>{halt();startCd()},ms);tick=setInterval(()=>ui.v.style.setProperty("--p",Math.min(100,(Date.now()-t0)/ms*100)),200)}
+ }catch(e){if(my==seq){loading=false;ui.msg.textContent=e.message}}
 }
 function player(){
  const ic=el("span",{className:"lbl",textContent:"▶"}),v=el("button",{type:"button",className:"vinyl",onclick:()=>sounding?halt():play()},el("span",{className:"disc"}),ic);
  const msg=p("","msg");
  ui={v,ic,msg};setTimeout(paint);
- const opts=el("details",{},el("summary",{textContent:"Duración y punto de inicio"}),sampleControls());
+ const opts=el("details",{},el("summary",{textContent:"Opciones de la muestra"}),sampleControls());
  return div("deck",v,msg,opts)
 }
-function sampleControls(){return div("",p("Cuánto suena","soft"),seg([[15,"15 s"],[30,"30 s"],[60,"1 min"],[0,"Sin parar"]],C.dur,k=>{halt();C.dur=k}),p("Desde dónde","soft"),seg([["begin","Principio"],["rand","Al azar"],["mid","Estribillo aprox."]],C.start,k=>{halt();C.start=k}))}
+function sampleControls(){return div("",p("Cuánto suena","soft"),seg([[15,"15 s"],[30,"30 s"],[60,"1 min"],[0,"Sin parar"]],C.dur,k=>{halt();C.dur=k}),p("Desde dónde","soft"),seg([["begin","Principio"],["rand","Al azar"],["mid","Estribillo aprox."]],C.start,k=>{halt();C.start=k}),p("Cuenta atrás antes de revelar","soft"),seg([[0,"No"],[3,"3 s"],[5,"5 s"],[10,"10 s"],[20,"20 s"]],C.count,k=>C.count=k))}
 /* ---------- portada ---------- */
 function home(){
  halt();
@@ -724,7 +805,7 @@ function spotifyBox(){const c=sp();
  return div("",h("Conecta tu Spotify","h3"),p("Solo una vez. En tu app de Spotify, la Redirect URI es "+REDIR,"soft"),id,btn("Conectar Spotify",()=>{if(id.value.trim().length<20)return alert("Falta el Client ID");login(id.value.trim())},"mid"))}
 /* ---------- partida ---------- */
 function draw(){if(!S.deck.length){const used=new Set(S.teams.flatMap(t=>t.line.map(s=>s.t+s.a)));S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!used.has(s.t+s.a)));if(!S.deck.length)S.deck=mix(ALL.filter(s=>!used.has(s.t+s.a)))}return S.deck.pop()}
-function next(){halt();S.song=draw();S.pos=null;S.pick=null;S.steals={};save();turn()}
+function next(){halt();S.song=draw();S.pos=null;S.cdEnd=null;S.pick=null;S.steals={};save();turn()}
 const scores=()=>div("scores",...S.teams.map((t,k)=>tint(el("span",{className:"chip"+(k==S.turn?" now":""),textContent:t.n+"  🎵"+t.line.length+"/"+S.goal+"  🪙"+t.k}),TC[k])));
 const exit=()=>btn("Salir al menú (la partida se guarda)",home,"link");
 const banner=(k,title,sub)=>tint(div("banner",h(title),p(sub)),TC[k]);
@@ -736,7 +817,7 @@ function turn(){
  const t=S.teams[S.turn];
  const skip=btn("⏭️ Otra canción · 1 🪙",()=>{t.k--;next()});skip.disabled=t.k<1;
  const buy=btn("🛒 Comprarla · 3 🪙",()=>{halt();const s=S.song;t.k-=3;give(t,s);show(h("¡Carta comprada!"),card(s),scores(),btn("Siguiente turno",pass,"big"))});buy.disabled=t.k<3;
- show(scores(),banner(S.turn,"Turno de "+t.n,"Móvil boca abajo y a escuchar"),player(),h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;save();steal()}),div("row",skip,buy),div("row",exit()));
+ show(scores(),banner(S.turn,"Turno de "+t.n,"Móvil boca abajo y a escuchar"),player(),cdBox(false),h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;save();steal()}),div("row",skip,buy),div("row",exit()));
 }
 function steal(){
  const t=S.teams[S.turn],taken={[S.pick]:t.n};for(const [k,i] of Object.entries(S.steals))taken[i]="roba "+S.teams[k].n;
@@ -745,7 +826,7 @@ function steal(){
   ...who.map(({x,k})=>tint(btn("Roba "+x.n,()=>show(banner(k,x.n+", elegid hueco","En la línea de "+t.n),timeline(t,i=>{x.k--;S.steals[k]=i;save();steal()},taken),btn("No robar",steal)),"banner"),TC[k])),
   player(),
   div("row",btn("Cambiar mi hueco",()=>{if(Object.keys(S.steals).length)return alert("Ya han robado: no se puede cambiar.");S.pick=null;save();turn()},"link"),exit()),
-  div("dock",btn("Revelar",reveal,"big")));
+  div("dock",cdBox(true)));
 }
 const fits=(L,i,y)=>(i==0||L[i-1].y<=y)&&(i==L.length||y<=L[i].y);
 function give(t,s){t.line.push(s);t.line.sort((a,b)=>a.y-b.y);if(t.line.length>=S.goal)S.win=S.teams.indexOf(t);S.pick=null;S.song=null;save()}
