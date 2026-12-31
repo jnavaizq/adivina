@@ -69,7 +69,7 @@ h1{font-size:56px}
 .more{text-align:center;opacity:.7;font-size:14px;margin:2px 0}
 .stick{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;background:var(--night);border-radius:0 0 20px 20px;padding:8px 0}
 .stick .vinyl{width:96px;padding:6px;flex:none;margin:0}.stick .lbl{font-size:20px}.stick .vinyl.counting .lbl{font-size:44px;box-shadow:0 0 0 4px #ffffff33}
-.stick h2{font-size:21px;margin:0;text-align:left}.stick p{text-align:left;margin:2px 0;font-size:15px}.stick .msg{min-height:0}
+.stick h2{font-size:21px;margin:0;text-align:left}.stick p{text-align:left;margin:2px 0;font-size:15px}.stick .msg{min-height:0}[hidden]{display:none!important}.stick .link{padding:4px 0}
 .result .ticket{padding:10px 14px}.result .ticket .year{font-size:60px}.result .ticket h2{margin:4px 0;font-size:23px}.result h1{font-size:clamp(28px,9vw,44px);margin:4px 0}
 .dock .big{margin:6px 0 8px}.game{background:#ffffff14;border-radius:18px;padding:10px 12px;margin:12px 0}
 @media not all and (min-width:860px) and (orientation:landscape){.cols,.cols>div{display:contents}}
@@ -303,7 +303,6 @@ Cuatro rosas~Gabinete Caligari~1984
 Ni tú ni nadie~Alaska y Dinarama~1984
 ¿A quién le importa?~Alaska y Dinarama~1986
 Lobo-hombre en París~La Unión~1984
-Sufre mamón~Hombres G~1985
 Devuélveme a mi chica~Hombres G~1985
 Cruz de navajas~Mecano~1986
 Mujer contra mujer~Mecano~1988
@@ -712,7 +711,7 @@ const KEY="anio-v2",CFG="anio-cfg",app=document.getElementById("app");let S=null
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const save=()=>write(KEY,S);
-const C={n:2,names:[],goal:10,mode:"o",dur:30,start:"rand",count:5,cats:[0,1,2],...read(CFG)};
+const C={n:2,names:[],goal:10,mode:"o",dur:30,start:"rand",count:5,sfx:1,cats:[0,1,2],...read(CFG)};
 const saveC=()=>write(CFG,C);
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function el(t,o={},...k){const e=document.createElement(t);Object.assign(e,o);e.append(...k);return e}
@@ -745,11 +744,35 @@ async function api(path,opt={}){if(!sp().rt)throw Error("Conecta Spotify desde e
  const r=await fetch("https://api.spotify.com/v1"+path,{...opt,headers:{Authorization:"Bearer "+sp().at}});
  if(!r.ok)throw Error(r.status==404?"Spotify no encuentra un dispositivo. Abre la app de Spotify, dale a reproducir un segundo y vuelve.":r.status==403?"Spotify no deja reproducir: la cuenta tiene que ser Premium y estar autorizada por el dueño del juego.":"Spotify ha respondido con error "+r.status);
  const t=await r.text();try{return t?JSON.parse(t):{}}catch(e){return {}}}
+/* ---------- buscar en Spotify ---------- */
 const norm=x=>x.normalize("NFD").replace(/[^a-z0-9 ]/gi,"").toLowerCase();
-async function find(s){const main=s.a.split(/ ft\. | & | y |, /)[0];
- for(const q of ["track:"+s.t+" artist:"+main,s.t+" "+main]){const j=await api("/search?"+new URLSearchParams({q,type:"track",limit:10}));
-  const hit=j.tracks.items.find(x=>x.artists.some(a=>norm(a.name).includes(norm(main))||norm(main).includes(norm(a.name))));if(hit)return hit}
- throw Error("No está en Spotify: cambia de canción.")}
+const SKIP=new Set("the and y e el la los las un una de del ft feat".split(" "));
+const words=x=>{const w=norm(x.replace(/[\/&,]/g,m=>m=="/"?"":" ")).split(" ").filter(Boolean),k=w.filter(v=>!SKIP.has(v));return new Set(k.length?k:w)};
+const inside=(a,b)=>a.size>0&&[...a].every(w=>b.has(w));
+const bare=x=>x.replace(/\(.*?\)/g," ").replace(/\s+/g," ").trim()||x;
+/* artistas que en Spotify figuran con otro nombre */
+const ALIAS={"El Rey León":"Nathan Lane","Reparto de Encanto":"Carolina Gaitán","Nigga (Flex)":"Flex"};
+const VERSION=/\b(live|directo|vivo|remix|karaoke|instrumental|acoustic|acústic[ao]|cover|sped up|slowed)\b/i;
+/* cuanto más bajo, mejor; null si no es la canción */
+function rate(s,x,artist){
+ if(x.is_playable===false)return null;const A=words(artist);
+ if(!x.artists.some(a=>{const w=words(a.name);return inside(w,A)||inside(A,w)}))return null;
+ let best=null;
+ for(const mine of [s.t,bare(s.t)])for(const theirs of [x.name,bare(x.name.split(" - ")[0])]){
+  const a=words(mine),b=words(theirs),same=[...a].filter(w=>b.has(w)).length;
+  if(!inside(a,b)&&!inside(b,a)&&same/Math.max(a.size,b.size)<.6)continue;
+  const v=a.size+b.size-2*same;if(best==null||v<best)best=v}
+ return best==null?null:best+(VERSION.test(x.name)&&!VERSION.test(s.t)?5:0)}
+async function find(s){
+ const artist=ALIAS[s.a]||s.a.split(/ ft\. | & | y |, /)[0],t=bare(s.t);let hit=null,min=5;
+ for(const q of new Set([`track:${t} artist:${artist}`,t+" "+artist,s.t+" "+s.a,norm(t)+" "+norm(artist),t])){
+  const j=await api("/search?"+new URLSearchParams({q,type:"track",limit:10}));
+  for(const x of j.tracks?.items||[]){const v=x&&rate(s,x,artist);if(v!=null&&(v<min||!hit)){hit=x;min=v}}
+  if(hit&&min<5)return hit}
+ return hit}
+/* las que no están se apuntan un mes para que no vuelvan a salir */
+const MISS="anio-no",missing=()=>{const m=read(MISS)||{},o={};for(const k in m)if(Date.now()-m[k].at<2592e6)o[k]=m[k];return o};
+const lost=s=>{const m=missing();m[id(s)]={n:s.t+" · "+s.a,at:Date.now()};write(MISS,m)};
 /* ---------- reproducción ---------- */
 let timer=null,tick=null,seq=0,sounding=false,loading=false,ui=null,lock=null;
 /* cuenta atrás tras la muestra */
@@ -785,7 +808,7 @@ setInterval(countdown,100);
 const cdBox=reveal=>{const d=div("cd");d.id="cd";if(reveal)d.dataset.reveal="1";setTimeout(countdown);return d};
 const awake=async()=>{try{lock=await navigator.wakeLock.request("screen")}catch(e){}};
 function paint(){if(!ui||!ui.v.isConnected)return;ui.v.classList.toggle("playing",sounding);ui.ic.textContent=sounding?"❚❚":"▶";ui.v.setAttribute("aria-label",sounding?"Parar":"Escuchar");if(!sounding)ui.v.style.setProperty("--p",0)}
-function halt(){clearTimeout(timer);clearInterval(tick);seq++;const was=sounding;sounding=false;loading=false;paint();if(was&&sp().rt)api("/me/player/pause",{method:"PUT"}).catch(()=>{})}
+function halt(){clearTimeout(timer);clearInterval(tick);seq++;if(ui)ui.swap.hidden=true;const was=sounding;sounding=false;loading=false;paint();if(was&&sp().rt)api("/me/player/pause",{method:"PUT"}).catch(()=>{})}
 function position(ms){const clip=(C.dur||60)*1000,max=Math.max(0,ms-clip-8000);
  if(C.start=="begin")return 0;if(C.start=="mid")return Math.min(max,Math.round(ms*.3));return Math.round(Math.random()*Math.min(max,ms*.65))}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -797,29 +820,58 @@ async function jump(dev,uri,pos,my){
   if(ready&&st.progress_ms>=pos-1500)return true;
   if(ready||i>1)await api("/me/player/seek?position_ms="+pos+"&device_id="+dev,{method:"PUT"}).catch(()=>{})}
  return false}
+/* otra canción sin gastar ficha; si ya había hueco elegido o robos, se deshacen */
+function swap(){
+ halt();S.song=draw();S.pos=null;S.uri=null;S.cdEnd=null;S.noCd=false;
+ if(S.pick!=null){for(const k in S.steals)S.teams[k].k++;S.steals={};S.pick=null}
+ save();turn()}
 async function play(){
- halt();const my=++seq,song=S.song;ui.msg.textContent="Buscando la canción…";loading=true;S.cdEnd=null;awake();
+ halt();let my=++seq;ui.msg.textContent="Buscando la canción…";loading=true;S.cdEnd=null;awake();
  try{const d=(await api("/me/player/devices")).devices;const dev=d.find(x=>x.id==sp().dev)||d.find(x=>x.is_active)||d[0];
-  if(!dev)throw Error("Abre la app de Spotify, dale a reproducir un segundo y vuelve aquí.");
-  const hit=await find(song);
-  if(S.pos==null||S.posFor!=C.start){S.pos=position(hit.duration_ms||180000);S.posFor=C.start;save()}
   if(my!=seq)return;
-  await api("/me/player/play?device_id="+dev.id,{method:"PUT",body:JSON.stringify({uris:[hit.uri],position_ms:S.pos})});
+  if(!dev)throw Error("Abre la app de Spotify, dale a reproducir un segundo y vuelve aquí.");
+  for(let i=0;!S.uri;i++){
+   const hit=await find(S.song);if(my!=seq)return;
+   if(hit){S.uri=hit.uri;S.len=hit.duration_ms||180000;break}
+   lost(S.song);if(i>=7)throw Error("No encuentro canciones en Spotify ahora mismo.");
+   swap();my=++seq;loading=true;ui.msg.textContent="Esa no está en Spotify. Buscando otra…"}
+  if(S.pos==null||S.posFor!=C.start){S.pos=position(S.len);S.posFor=C.start}
+  save();const uri=S.uri;
+  await api("/me/player/play?device_id="+dev.id,{method:"PUT",body:JSON.stringify({uris:[uri],position_ms:S.pos})});
   if(my!=seq){api("/me/player/pause",{method:"PUT"}).catch(()=>{});return}
   sounding=true;loading=false;ui.msg.textContent="";paint();
-  if(S.pos>0){const ok=await jump(dev.id,hit.uri,S.pos,my);if(my!=seq)return;if(!ok)ui.msg.textContent="No he podido confirmar el salto: puede sonar desde el principio."}
+  if(S.pos>0){const ok=await jump(dev.id,uri,S.pos,my);if(my!=seq)return;if(!ok)ui.msg.textContent="No he podido confirmar el salto: puede sonar desde el principio."}
   if(C.dur){const t0=Date.now(),ms=C.dur*1000;timer=setTimeout(()=>{halt();startCd()},ms);tick=setInterval(()=>ui.v.style.setProperty("--p",Math.min(100,(Date.now()-t0)/ms*100)),200)}
- }catch(e){if(my==seq){loading=false;ui.msg.textContent=e.message}}
+ }catch(e){if(my==seq){loading=false;ui.msg.textContent=e.message;ui.swap.hidden=false}}
+}
+/* ---------- sonidos ---------- */
+let ac=null;
+function sfx(kind,ctx){
+ if(!ctx){if(C.sfx===0)return;try{ctx=ac||=new AudioContext();if(ctx.state!="running")ctx.resume()}catch(e){return}}
+ const t0=ctx.currentTime+.25,out=ctx.createGain();out.gain.value=.5;out.connect(ctx.destination);
+ const note=(at,f,len,{type="triangle",vol=.4,cut=0,to=0,vib=0}={})=>{
+  const o=ctx.createOscillator(),g=ctx.createGain(),a=t0+at;o.type=type;o.frequency.setValueAtTime(f,a);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,a+len);
+  if(vib){const l=ctx.createOscillator(),d=ctx.createGain();l.frequency.value=6;d.gain.value=vib;l.connect(d).connect(o.frequency);l.start(a);l.stop(a+len)}
+  g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(vol,a+.015);g.gain.setValueAtTime(vol,a+len*.6);g.gain.exponentialRampToValueAtTime(.0001,a+len);
+  if(cut){const q=ctx.createBiquadFilter();q.type="lowpass";q.frequency.value=cut;o.connect(q).connect(g)}else o.connect(g);
+  g.connect(out);o.start(a);o.stop(a+len+.02)};
+ const brass={type:"sawtooth",cut:2600,vol:.22};
+ if(kind=="win"){[392,523,659].forEach((f,i)=>note(i*.12,f,.13,brass));[523,659,784,1047].forEach(f=>note(.38,f,.8,brass))}
+ else if(kind=="lose"){[233,220,208].forEach((f,i)=>note(i*.36,f,.32,{type:"sawtooth",cut:900,vol:.5}));note(1.08,196,1.1,{type:"sawtooth",cut:900,vol:.5,to:175,vib:7})}
+ else if(kind=="steal"){[165,196,233,247].forEach((f,i)=>note(i*.17,f*2,.1,{vol:.6}));note(.72,300,.28,{type:"sine",vol:.4,to:1500});note(1.02,988,.1,{type:"square",vol:.2});note(1.12,1319,.6,{type:"square",vol:.2})}
+ else{[[0,392],[.15,392],[.3,392],[.45,523],[.85,466],[1.15,523]].forEach(([a,f])=>note(a,f,a==.45?.36:.14,brass));[523,659,784,1047].forEach(f=>note(1.45,f,1.5,brass))}
 }
 function player(){
  const ic=el("span",{className:"lbl",textContent:"▶"}),v=el("button",{type:"button",className:"vinyl",onclick:()=>sounding?halt():play()},el("span",{className:"disc"}),ic);
- ui={v,ic,msg:p("","msg")};setTimeout(paint);return ui
+ const again=btn("🔄 Buscar otra canción (gratis)",()=>{swap();play()},"link");again.hidden=true;
+ ui={v,ic,msg:p("","msg"),swap:again};setTimeout(paint);return ui
 }
-function sampleControls(){return div("",p("Cuánto suena","soft"),seg([[15,"15 s"],[30,"30 s"],[60,"1 min"],[0,"Sin parar"]],C.dur,k=>{halt();C.dur=k}),p("Desde dónde","soft"),seg([["begin","Principio"],["rand","Al azar"],["mid","Estribillo aprox."]],C.start,k=>{halt();C.start=k}),p("Cuenta atrás antes de revelar","soft"),seg([[0,"No"],[3,"3 s"],[5,"5 s"],[10,"10 s"],[20,"20 s"]],C.count,k=>C.count=k))}
+function sampleControls(){return div("",p("Cuánto suena","soft"),seg([[15,"15 s"],[30,"30 s"],[60,"1 min"],[0,"Sin parar"]],C.dur,k=>{halt();C.dur=k}),p("Desde dónde","soft"),seg([["begin","Principio"],["rand","Al azar"],["mid","Estribillo aprox."]],C.start,k=>{halt();C.start=k}),p("Cuenta atrás antes de revelar","soft"),seg([[0,"No"],[3,"3 s"],[5,"5 s"],[10,"10 s"],[20,"20 s"]],C.count,k=>C.count=k),p("Sonidos de acierto, fallo y robo","soft"),seg([[1,"Sí"],[0,"No"]],C.sfx,k=>{C.sfx=k;sfx("win")}))}
 /* ---------- portada ---------- */
 function home(){
  halt();
- const saved=read(KEY),prev=saved&&(saved.win==null||saved.res)?saved:null,most=prev?Math.max(...prev.teams.map(t=>t.line.length)):0;
+ const gone=missing(),saved=read(KEY),prev=saved&&(saved.win==null||saved.res)?saved:null,most=prev?Math.max(...prev.teams.map(t=>t.line.length)):0;
  if(prev){C.n=prev.teams.length;if(C.goal<=most)C.goal=prev.goal}
  const names=div(""),count=div("");
  const drawNames=()=>names.replaceChildren(...Array.from({length:C.n},(_,i)=>tint(el("input",{type:"text",maxLength:18,value:C.names[i]||"Equipo "+(i+1),ariaLabel:"Nombre del equipo "+(i+1),oninput:e=>{C.names[i]=e.target.value;saveC()}}),TC[i])));
@@ -827,7 +879,7 @@ function home(){
  else count.append(seg([2,3,4,5,6].map(i=>[i,String(i)]),C.n,k=>{C.n=k;drawNames()}));drawNames();
  const tiles=div("tiles"),total=p("","soft");
  const go=btn("¡A jugar!",()=>{
-  const deck=mix(ALL.filter(s=>C.cats.includes(s.c)));
+  const deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!(id(s) in gone)));
   S={deck,out:[],cats:[...C.cats],goal:C.goal,mode:C.mode,turn:0,win:null,teams:Array.from({length:C.n},(_,k)=>({n:(C.names[k]||"").trim()||"Equipo "+(k+1),k:2,line:[deck.pop()]}))};next()},"big");
  const cont=btn("Seguir la partida",()=>resume(prev),"big");
  const reset=div("");
@@ -848,6 +900,7 @@ function home(){
   h("La muestra","h3"),sampleControls(),
   el("details",{},el("summary",{textContent:"Cómo se juega"}),p("Cada equipo empieza con una carta y 2 fichas (máximo 5). Escuchad y colocad la canción en vuestra línea del tiempo."),p("Con 1 ficha cambiáis de canción, o robáis: tocáis otro hueco antes de revelar. Si el equipo del turno falla y acertáis, la carta es vuestra."),p("Con 3 fichas os lleváis la carta sin adivinar. En Original, decir título y artista da 1 ficha.")),
   ...(linked?[el("details",{},el("summary",{textContent:"Spotify conectado · elegir altavoz"}),spotifyBox())]:[]),
+  ...(Object.keys(gone).length?[el("details",{},el("summary",{textContent:"No encontradas en Spotify: "+Object.keys(gone).length}),p("No saldrán en el juego durante un mes.","soft"),...Object.values(gone).map(x=>p(x.n)))]:[]),
   div("dock",prev?cont:go)]));
 }
 function spotifyBox(){const c=sp();
@@ -865,8 +918,8 @@ function resume(g){
   S.cats=[...C.cats];S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!gone.has(id(s))))}
  save();turn()}
 const id=s=>s.t+s.a;
-function draw(){if(!S.deck.length){const used=new Set(S.teams.flatMap(t=>t.line.map(s=>s.t+s.a)));S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!used.has(s.t+s.a)));if(!S.deck.length)S.deck=mix(ALL.filter(s=>!used.has(s.t+s.a)))}const s=S.deck.pop();(S.out||=[]).push(id(s));return s}
-function next(){halt();S.song=draw();S.pos=null;S.cdEnd=null;S.pick=null;S.res=null;S.noCd=false;S.steals={};save();turn();if(sp().rt)play()}
+function draw(){if(!S.deck.length){const used=new Set(S.teams.flatMap(t=>t.line.map(s=>s.t+s.a)));S.deck=mix(ALL.filter(s=>C.cats.includes(s.c)&&!used.has(s.t+s.a)));if(!S.deck.length)S.deck=mix(ALL.filter(s=>!used.has(s.t+s.a)))}const no=missing();let s=S.deck.pop();while(id(s) in no&&S.deck.length)s=S.deck.pop();(S.out||=[]).push(id(s));return s}
+function next(){halt();S.song=draw();S.pos=null;S.uri=null;S.cdEnd=null;S.pick=null;S.res=null;S.noCd=false;S.steals={};save();turn();if(sp().rt)play()}
 const scores=(g=S)=>div("scores",...g.teams.map((t,k)=>tint(el("span",{className:"chip"+(k==g.turn?" now":""),textContent:t.n+"  🎵"+t.line.length+"/"+g.goal+"  🪙"+t.k}),TC[k])));
 const exit=()=>btn("Salir al menú (la partida se guarda)",home,"link");
 const slotText=(L,i)=>i==0?"Antes de "+L[0].y:i==L.length?"Después de "+L[i-1].y:"Entre "+L[i-1].y+" y "+L[i].y;
@@ -876,7 +929,7 @@ function turn(){
  const t=S.teams[S.turn],pl=player();
  const skip=btn("⏭️ Otra canción · 1 🪙",()=>{t.k--;next()});skip.disabled=t.k<1;
  const buy=btn("🛒 Comprarla · 3 🪙",()=>{halt();const s=S.song;t.k-=3;give(t,s);S.song=null;save();show(h("¡Carta comprada!"),card(s),scores(),btn(S.win!=null?"Ver ganador 🏆":"Siguiente turno",pass,"big"))});buy.disabled=t.k<3;
- show(scores(),cols([tint(div("banner",h("Turno de "+t.n)),TC[S.turn]),div("deck",pl.v,pl.msg),cdBox(false)],[h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;S.noCd=sounding||loading;robber=null;save();steal()}),div("row",skip,buy),div("row",exit())]));
+ show(scores(),cols([tint(div("banner",h("Turno de "+t.n)),TC[S.turn]),div("deck",pl.v,pl.msg,pl.swap),cdBox(false)],[h("¿Dónde la ponéis?"),timeline(t,i=>{S.pick=i;S.noCd=sounding||loading;robber=null;save();steal()}),div("row",skip,buy),div("row",exit())]));
 }
 /* la línea entera con el hueco elegido marcado; los libres se tocan para robar */
 let robber=null;
@@ -894,13 +947,13 @@ function steal(){
  const sub=!who.length?(robbed?"Robo marcado.":"Nadie más tiene fichas."):robber!=null?S.teams[robber].n+": tocad un hueco libre para robar · 1 🪙":"Elegid qué equipo roba · 1 🪙";
  const change=btn("Cambiar mi hueco",()=>{S.pick=null;save();turn()},"link");change.disabled=robbed;
  const pickers=S.teams.length>2&&who.length?[div("row",...who.map(k=>{const b=tint(btn(S.teams[k].n,()=>{robber=k;redo()},"toggle"),TC[k]);b.style.cssText+=";text-align:center;border-color:var(--c)"+(k==robber?";background:var(--c);color:var(--ink)":"");b.ariaPressed=k==robber;return b}))]:[];
- show(scores(),cols([div("stick",pl.v,div("",h(who.length?"¿Alguien roba? 🏴‍☠️":"¡Hueco elegido!"),p(sub),pl.msg)),...pickers],
+ show(scores(),cols([div("stick",pl.v,div("",h(who.length?"¿Alguien roba? 🏴‍☠️":"¡Hueco elegido!"),p(sub),pl.msg,pl.swap)),...pickers],
   [div("",...rows),div("row",change,exit()),div("dock",cdBox(true))]));
  document.getElementById("picked").scrollIntoView({block:"center"});
 }
 const fits=(L,i,y)=>(i==0||L[i-1].y<=y)&&(i==L.length||y<=L[i].y);
 function give(t,s){t.line.push(s);t.line.sort((a,b)=>a.y-b.y);if(t.line.length>=S.goal)S.win=S.teams.indexOf(t)}
-function reveal(){halt();S.cdEnd=null;S.res={said:{},base:JSON.parse(JSON.stringify(S.teams))};save();result(true)}
+function reveal(){halt();S.cdEnd=null;S.res={said:{},base:JSON.parse(JSON.stringify(S.teams))};save();result("")}
 /* reparte la carta partiendo siempre de cómo estaba todo al revelar, así se puede corregir sin sumar dos veces */
 function score(){
  const {said,base}=S.res,s=S.song;S.teams=JSON.parse(JSON.stringify(base));S.win=null;
@@ -909,11 +962,11 @@ function score(){
  const w=Object.entries(S.steals).find(([k,i])=>fits(L,i,s.y));
  if(S.mode=="o"&&said.name)t.k=Math.min(5,t.k+1);
  let out;
- if(ok){give(t,s);out=["¡Temazo!","La carta es para "+t.n,true]}
- else if(w){const x=S.teams[w[0]];give(x,s);out=["¡Robada!",x.n+" se lleva la carta",true]}
- else if(placed)out=["¡Buen hueco!","Para llevaros la carta, marcad abajo lo que habéis acertado",false];
- else out=["¡Uy, casi!","Nadie se la lleva",false];
- save();return {msg:out[0],sub:out[1],won:out[2],placed}
+ if(ok){give(t,s);out=["¡Temazo!","La carta es para "+t.n,"win"]}
+ else if(w){const x=S.teams[w[0]];give(x,s);out=["¡Robada!",x.n+" se lleva la carta","steal"]}
+ else if(placed)out=["¡Buen hueco!","Para llevaros la carta, marcad abajo lo que habéis acertado","wait"];
+ else out=["¡Uy, casi!","Nadie se la lleva","lose"];
+ save();return {msg:out[0],sub:out[1],kind:out[2],placed}
 }
 /* huecos elegidos y sitio real de la canción, con las cartas de arriba y de abajo */
 function where(){
@@ -928,9 +981,10 @@ function where(){
   if(i==at)rows.push(div("hit",mini(s),here.length?"✅ "+here.map(x=>S.teams[x.k].n).join(", ")+" acertó el hueco":"⬆️ Aquí iba la canción"));
   if(i<L.length){if(near.has(i)){flush();rows.push(mini(L[i]))}else hidden++}}
  flush();return div("",...rows)}
-function result(fresh){
- const {msg,sub,won,placed}=score(),s=S.song,said=S.res.said,t=S.teams[S.turn];
- const redo=()=>again(()=>result(!won));
+/* before: resultado que se veía antes; sin él (al volver del menú) no hay sonido ni confeti */
+function result(before){
+ const {msg,sub,kind,placed}=score(),s=S.song,said=S.res.said,t=S.teams[S.turn];
+ const redo=()=>again(()=>result(kind));
  const toggle=(k,text)=>{const b=btn((said[k]?"✅ ":"⬜ ")+text,()=>{said[k]=!said[k];redo()},"toggle"+(said[k]?" on":""));b.ariaPressed=!!said[k];return b};
  const opts=[];
  if(S.mode=="o")opts.push(toggle("name",t.n+" ha dicho título y artista (+1 🪙)"));
@@ -939,11 +993,11 @@ function result(fresh){
   [where(),...opts,scores(),
   div("row",btn("El año está mal",()=>{const v=+prompt("Año correcto",s.y);if(v>1900&&v<2030){s.y=v;redo()}},"link"),exit()),
   div("dock",btn(S.win!=null?"Ver ganador 🏆":"Siguiente turno",pass,"big"))]);
- c.classList.add("result");show(c);if(won&&fresh)party();
+ c.classList.add("result");show(c);if(before!=null&&before!=kind&&kind!="wait"){sfx(kind);if(kind!="lose")party()}
 }
 function party(){for(let i=0;i<60;i++){const c=el("i",{className:"confetti"});c.style.left=Math.random()*100+"vw";c.style.background=TC[i%6];c.style.animationDelay=Math.random()*.7+"s";document.body.append(c);setTimeout(()=>c.remove(),3600)}}
 function pass(){S.res=null;save();if(S.win!=null)return end();S.turn=(S.turn+1)%S.teams.length;next()}
-function end(){const t=S.teams[S.win];show(h("¡Gana "+t.n+"!","h1"),p("🏆 Su banda sonora de la victoria:"),div("",...t.line.map(card)),scores(),btn("Otra partida",()=>{try{localStorage.removeItem(KEY)}catch(e){}home()},"big"));party()}
+function end(){const t=S.teams[S.win];show(h("¡Gana "+t.n+"!","h1"),p("🏆 Su banda sonora de la victoria:"),div("",...t.line.map(card)),scores(),btn("Otra partida",()=>{try{localStorage.removeItem(KEY)}catch(e){}home()},"big"));sfx("end");party()}
 addEventListener("keydown",e=>{
  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d&&e.key!="Enter")return;keys=true;if(!d)return;
  const a=document.activeElement;if(a&&(a.tagName=="SELECT"||a.type=="text"&&d[0]))return;
