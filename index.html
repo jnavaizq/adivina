@@ -808,18 +808,35 @@ setInterval(countdown,100);
 const cdBox=reveal=>{const d=div("cd");d.id="cd";if(reveal)d.dataset.reveal="1";setTimeout(countdown);return d};
 const awake=async()=>{try{lock=await navigator.wakeLock.request("screen")}catch(e){}};
 function paint(){if(!ui||!ui.v.isConnected)return;ui.v.classList.toggle("playing",sounding);ui.ic.textContent=sounding?"❚❚":"▶";ui.v.setAttribute("aria-label",sounding?"Parar":"Escuchar");if(!sounding)ui.v.style.setProperty("--p",0)}
-function halt(){clearTimeout(timer);clearInterval(tick);seq++;if(ui)ui.swap.hidden=true;const was=sounding;sounding=false;loading=false;paint();if(was&&sp().rt)api("/me/player/pause",{method:"PUT"}).catch(()=>{})}
+function halt(){clearTimeout(timer);clearInterval(tick);seq++;if(ui)ui.swap.hidden=true;const was=sounding;sounding=false;loading=false;paint();if(was&&sp().rt)settling=hush()}
 function position(ms){const clip=(C.dur||60)*1000,max=Math.max(0,ms-clip-8000);
  if(C.start=="begin")return 0;if(C.start=="mid")return Math.min(max,Math.round(ms*.3));return Math.round(Math.random()*Math.min(max,ms*.65))}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-/* algunas apps de Spotify ignoran position_ms: se comprueba y, si hace falta, se salta */
-async function jump(dev,uri,pos,my){
- for(let i=0;i<5;i++){await wait(700);if(my!=seq)return true;
+/* silencio mientras la canción se coloca. El volumen original se guarda por si se cierra la web a medias */
+let settling=Promise.resolve();
+const setVol=(v,dev)=>api("/me/player/volume?volume_percent="+v+"&device_id="+dev,{method:"PUT"});
+async function mute(d){const v=sp().vol?.dev==d.id?sp().vol.v:d.volume_percent;
+ if(d.supports_volume===false||!v)return false;spSet({vol:{v,dev:d.id}});
+ try{await setVol(0,d.id);return true}catch(e){spSet({vol:null});return false}}
+/* para la música y, si estaba silenciada, espera a que pare de verdad antes de devolver el volumen */
+const hush=()=>api("/me/player/pause",{method:"PUT"}).catch(()=>{}).then(()=>sp().vol&&wait(500)).then(unmute);
+async function unmute(){const o=sp().vol;if(!o)return;
+ for(let i=0;i<3;i++){try{await setVol(o.v,o.dev);spSet({vol:null});return}catch(e){await wait(300)}}}
+/* algunas apps de Spotify ignoran position_ms y empiezan por el principio: se salta y se comprueba antes de que se oiga.
+   Si el aparato no deja bajar el volumen, se coloca en pausa */
+async function jump(dev,uri,pos,my,muted){
+ const put=x=>api("/me/player/"+x+(x.includes("?")?"&":"?")+"device_id="+dev,{method:"PUT"}).catch(()=>{});
+ if(!muted)await put("pause");
+ let sought=false,ok=false;
+ for(let i=0;i<9&&!ok;i++){await wait(sought?450:250);if(my!=seq)return true;
   const st=await api("/me/player").catch(()=>null);if(my!=seq)return true;
-  const ready=st&&st.item&&st.is_playing&&(st.item.uri==uri||st.item.linked_from?.uri==uri);
-  if(ready&&st.progress_ms>=pos-1500)return true;
-  if(ready||i>1)await api("/me/player/seek?position_ms="+pos+"&device_id="+dev,{method:"PUT"}).catch(()=>{})}
- return false}
+  const here=st&&st.item&&(st.item.uri==uri||st.item.linked_from?.uri==uri)&&(st.is_playing||!muted);
+  if(here&&sought&&st.progress_ms>=pos-1500)ok=true;
+  else if(here||i>3){await put("seek?position_ms="+pos);sought=true}}
+ if(my!=seq)return true;
+ if(muted)await unmute();else await put("play");
+ if(my!=seq)put("pause");
+ return ok}
 /* otra canción sin gastar ficha; si ya había hueco elegido o robos, se deshacen */
 function swap(){
  halt();S.song=draw();S.pos=null;S.uri=null;S.cdEnd=null;S.noCd=false;
@@ -827,7 +844,7 @@ function swap(){
  save();turn()}
 async function play(){
  halt();let my=++seq;ui.msg.textContent="Buscando la canción…";loading=true;S.cdEnd=null;awake();
- try{const d=(await api("/me/player/devices")).devices;const dev=d.find(x=>x.id==sp().dev)||d.find(x=>x.is_active)||d[0];
+ try{await settling;const d=(await api("/me/player/devices")).devices;const dev=d.find(x=>x.id==sp().dev)||d.find(x=>x.is_active)||d[0];
   if(my!=seq)return;
   if(!dev)throw Error("Abre la app de Spotify, dale a reproducir un segundo y vuelve aquí.");
   for(let i=0;!S.uri;i++){
@@ -836,13 +853,13 @@ async function play(){
    lost(S.song);if(i>=7)throw Error("No encuentro canciones en Spotify ahora mismo.");
    swap();my=++seq;loading=true;ui.msg.textContent="Esa no está en Spotify. Buscando otra…"}
   if(S.pos==null||S.posFor!=C.start){S.pos=position(S.len);S.posFor=C.start}
-  save();const uri=S.uri;
+  save();const uri=S.uri,muted=S.pos>0&&await mute(dev);if(my!=seq){settling=unmute();return}
   await api("/me/player/play?device_id="+dev.id,{method:"PUT",body:JSON.stringify({uris:[uri],position_ms:S.pos})});
-  if(my!=seq){api("/me/player/pause",{method:"PUT"}).catch(()=>{});return}
-  sounding=true;loading=false;ui.msg.textContent="";paint();
-  if(S.pos>0){const ok=await jump(dev.id,uri,S.pos,my);if(my!=seq)return;if(!ok)ui.msg.textContent="No he podido confirmar el salto: puede sonar desde el principio."}
+  if(my!=seq){settling=hush();return}
+  sounding=true;loading=false;ui.msg.textContent=S.pos>0?"Preparando la canción…":"";paint();
+  if(S.pos>0){const ok=await jump(dev.id,uri,S.pos,my,muted);if(my!=seq)return;ui.msg.textContent=ok?"":"No he podido confirmar el salto: puede sonar desde el principio."}
   if(C.dur){const t0=Date.now(),ms=C.dur*1000;timer=setTimeout(()=>{halt();startCd()},ms);tick=setInterval(()=>ui.v.style.setProperty("--p",Math.min(100,(Date.now()-t0)/ms*100)),200)}
- }catch(e){if(my==seq){loading=false;ui.msg.textContent=e.message;ui.swap.hidden=false}}
+ }catch(e){settling=unmute();if(my==seq){loading=false;ui.msg.textContent=e.message;ui.swap.hidden=false}}
 }
 /* ---------- sonidos ---------- */
 let ac=null;
@@ -1016,6 +1033,6 @@ addEventListener("keydown",e=>{
    if(other!=mine){const in2=list.filter(x=>col(x)==other);best=in2.find(x=>x.matches(".gap,.vinyl,.big"))||in2[0]}}}
  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:"center",behavior:"smooth"})}
 });
-async function boot(){const q=new URLSearchParams(location.search);if(q.has("code")&&q.get("state")==sp().st){try{await token({grant_type:"authorization_code",code:q.get("code"),redirect_uri:REDIR,code_verifier:sp().v})}catch(e){alert("No se ha podido conectar con Spotify.")}history.replaceState(null,"",REDIR)}home()}
+async function boot(){const q=new URLSearchParams(location.search);if(q.has("code")&&q.get("state")==sp().st){try{await token({grant_type:"authorization_code",code:q.get("code"),redirect_uri:REDIR,code_verifier:sp().v})}catch(e){alert("No se ha podido conectar con Spotify.")}history.replaceState(null,"",REDIR)}if(sp().rt&&sp().vol)settling=unmute();home()}
 boot();
 </script></body></html>
