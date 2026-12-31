@@ -923,7 +923,9 @@ function next(){halt();S.song=draw();S.pos=null;S.uri=null;S.cdEnd=null;S.pick=n
 const scores=(g=S)=>div("scores",...g.teams.map((t,k)=>tint(el("span",{className:"chip"+(k==g.turn?" now":""),textContent:t.n+"  🎵"+t.line.length+"/"+g.goal+"  🪙"+t.k}),TC[k])));
 const exit=()=>btn("Salir al menú (la partida se guarda)",home,"link");
 const slotText=(L,i)=>i==0?"Antes de "+L[0].y:i==L.length?"Después de "+L[i-1].y:"Entre "+L[i-1].y+" y "+L[i].y;
-function timeline(t,onSlot){const k=[],L=t.line;for(let i=0;i<=L.length;i++){k.push(btn(slotText(L,i),()=>onSlot(i),"gap"));if(i<L.length)k.push(card(L[i]))}return div("",...k)}
+/* entre dos cartas del mismo año no se ofrece hueco: vale el de antes o el de después */
+const twin=(L,i)=>i>0&&i<L.length&&L[i-1].y==L[i].y;
+function timeline(t,onSlot){const k=[],L=t.line;for(let i=0;i<=L.length;i++){if(!twin(L,i))k.push(btn(slotText(L,i),()=>onSlot(i),"gap"));if(i<L.length)k.push(card(L[i]))}return div("",...k)}
 function turn(){
  if(S.res)return result();if(S.win!=null)return end();if(!S.song)return pass();if(S.pick!=null)return steal();
  const t=S.teams[S.turn],pl=player();
@@ -942,8 +944,8 @@ function steal(){
   const th=Object.keys(S.steals).find(k=>S.steals[k]==i);let b;
   if(i==S.pick){b=tint(btn("👉 "+t.n+": "+slotText(L,i).toLowerCase(),()=>{},"gap mine"),TC[S.turn]);b.disabled=true;b.id="picked"}
   else if(th!=null)b=tint(btn("🏴‍☠️ "+S.teams[th].n+": "+slotText(L,i).toLowerCase()+" · quitar ✕",()=>{S.teams[th].k++;delete S.steals[th];save();redo()},"gap mine"),TC[th]);
-  else{b=btn(slotText(L,i),()=>{S.teams[robber].k--;S.steals[robber]=i;robber=null;save();redo()},"gap");b.disabled=robber==null}
-  rows.push(b);if(i<L.length)rows.push(mini(L[i]))}
+  else if(!twin(L,i)){b=btn(slotText(L,i),()=>{S.teams[robber].k--;S.steals[robber]=i;robber=null;save();redo()},"gap");b.disabled=robber==null}
+  if(b)rows.push(b);if(i<L.length)rows.push(mini(L[i]))}
  const sub=!who.length?(robbed?"Robo marcado.":"Nadie más tiene fichas."):robber!=null?S.teams[robber].n+": tocad un hueco libre para robar · 1 🪙":"Elegid qué equipo roba · 1 🪙";
  const change=btn("Cambiar mi hueco",()=>{S.pick=null;save();turn()},"link");change.disabled=robbed;
  const pickers=S.teams.length>2&&who.length?[div("row",...who.map(k=>{const b=tint(btn(S.teams[k].n,()=>{robber=k;redo()},"toggle"),TC[k]);b.style.cssText+=";text-align:center;border-color:var(--c)"+(k==robber?";background:var(--c);color:var(--ink)":"");b.ariaPressed=k==robber;return b}))]:[];
